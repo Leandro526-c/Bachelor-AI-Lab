@@ -64,6 +64,20 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-03 22:10 — Overnight chain after J1, and J3 population settings
+- **Status:** kept
+- **Summary:** a script (`run_night.ps1`) waits for the J1 population to finish, then runs the next steps one after the other without anyone at the computer: renaming the old files, the old scan of the first challenge, the J2 population, then the J3 population. For J3, each network is scored on 2,000 selection histos instead of 4,000, so that its population takes about 13 hours instead of 16.
+- **Why:** the J1 population ends around 2 AM. Without a chain, the PC would sit idle until morning. The J3 check (entry of 18:15) showed that a J3 population with the planned settings would take about 16 hours, because scoring J3 runs a likelihood scan.
+- **Origin:** Leandro's request (start the overnight runs after J1, while he sleeps); script and J3 setting proposed by Claude.
+- **Method and parameters:**
+  - The script checks every minute for the J1 population's summary file, which `train.py` writes last. It then runs `migrate_to_english.py --apply`, `old_scan.py` on 5,000 test histos (processor only, ~10 min), the J2 population (16 networks × 40 rounds × 1,000 steps, ~7 h), and the J3 population (same, with `--fresh_noise --n_selection 2000`, ~13 h). Each step's output goes to `logs/`.
+  - **`--n_selection 2000` for J3:** at ≈ 93 s per round in the J3 check, about 43 s were scoring on 4,000 histos. Halving it gives ≈ 72 s per round, i.e. 16 × 40 × 72 s ≈ 13 h. The uncertainty on each network's AUC goes from about ±0.007 to about ±0.01; that is enough to tell good networks from bad ones, which is all the population needs. The final scores are computed later on the 50,000 test histos.
+- **Rejected alternatives:**
+  - Keeping 4,000 selection histos for J3 (~16 h: the PC would be busy until Saturday morning).
+  - Fewer steps or fewer networks for J3: it was still improving at the end of its check, so it needs the steps more than the other families; fewer networks would make the population search poorer.
+  - Running J2 and J3 at the same time on the graphics card: each would go about half as fast, with no time saved.
+- **Expected timeline:** J1 ends ≈ 2:15, J2 ≈ 9:30 on Friday, J3 ≈ 22:30 on Friday.
+
 ### 2026-12-03 21:25 — Stocks published as a GitHub Release (stocks-v1)
 - **Status:** kept
 - **Summary:** the three simulated histogram sets (training, selection, test) are published as downloadable files on the repository's "Releases" page, so that other people can use exactly the same data without generating it again.

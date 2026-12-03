@@ -91,10 +91,11 @@ python train.py --family J1 --population 1 --rounds 20 --steps 1000
 python train.py --family J2 --population 1 --rounds 20 --steps 1000
 python train.py --family J3 --population 1 --rounds 20 --steps 1000 --fresh_noise
 
-# 3. The populations (≈ 7 h each for J1 and J2; J3 settings to be revised, see the lab notebook)
+# 3. The populations (≈ 7 h each for J1 and J2, ≈ 13 h for J3, whose score is computed on 2,000 selection histos instead of 4,000)
+#    run_night.ps1 chains the steps after J1 by itself: powershell -ExecutionPolicy Bypass -File run_night.ps1
 python train.py --family J1 --population 16 --rounds 40 --steps 1000
 python train.py --family J2 --population 16 --rounds 40 --steps 1000
-python train.py --family J3 --population 16 --rounds 40 --steps 1000 --fresh_noise
+python train.py --family J3 --population 16 --rounds 40 --steps 1000 --fresh_noise --n_selection 2000
 
 # 4. Meta-judge + exam on the simulated test set (only once, at the end)
 python old_scan.py stocks/test.npz --n 5000 --cores 20   # the old scan from the first challenge, for comparison (≈ 10 min)
