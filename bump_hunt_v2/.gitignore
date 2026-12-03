@@ -1,0 +1,8 @@
+stocks/
+modeles/
+resultats/
+figures/
+venv/
+__pycache__/
+*.npz
+*.npy

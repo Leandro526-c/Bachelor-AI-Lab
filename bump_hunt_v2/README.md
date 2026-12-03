@@ -1,0 +1,98 @@
+# Bump Hunt v2 : un jury d'IA sur les données de Bump_Generation
+
+Objectif : détecter une bosse dans un spectre de masse **et** prédire sa significance Z bin par bin, sur les
+données du générateur officiel [Bump_Generation](https://github.com/theresa-reisch/Bump_Generation)
+(la « nouvelle publication » qui corrige le premier challenge). La référence est `true_z`, le scan de
+vraisemblance calculé avec le **vrai** fond : c'est la limite théorique (Neyman–Pearson).
+
+Le dépôt de Theresa n'est **jamais modifié** : on le clone à côté et nos scripts l'appellent.
+
+## Le système
+
+| Juge | Ce qu'il voit | Ce qu'il apprend |
+| --- | --- | --- |
+| **J1 « BumpNet »** | les comptages | `true_z` dans chaque bin |
+| **J2 « réseau + GP »** | comptages + pulls d'un fond par processus gaussien | `true_z` dans chaque bin |
+| **J3 « fond appris »** | comptages + pulls d'un fond polynomial | le **fond** lisse, puis scan de vraisemblance → Z |
+| **S_poly**, **S_gp** | les comptages | rien : scans classiques (fond polynomial + bords, ou GP) |
+| **méta-juge** | Z max, position, largeur du pic de chaque juge + accord entre juges | régression logistique (~20 poids) |
+
+Chaque famille de réseaux peut être entraînée en **population évolutive** (Population Based Training) :
+16 réseaux d'architectures variées, les moins bons copient les meilleurs à chaque tour.
+
+## Installation (Windows, une fois)
+
+```bash
+cd Bachelor-AI-Lab
+git pull
+cd ..
+git clone https://github.com/theresa-reisch/Bump_Generation.git     # à côté, en lecture seule
+cd Bachelor-AI-Lab/bump_hunt_v2
+python -m venv venv
+venv\Scripts\activate
+# PyTorch avec CUDA : prends la commande exacte sur https://pytorch.org/get-started/locally/ (Windows, Pip, CUDA)
+pip install -r requirements.txt
+```
+
+Tout se lance **dans un terminal**, pas dans Jupyter (le multiprocessing de Windows n'aime pas les notebooks).
+
+## Lancer, dans l'ordre
+
+```bash
+# 0. Essai complet en petit (≈ 10 min) : vérifie que tout marche avant de lancer les nuits
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 20000 --fonds 2000 --seed 1 --coeurs 20
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 2000  --fonds 2000 --seed 2 --coeurs 20
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 2000  --fonds 2000 --seed 3 --coeurs 20
+python ajouter_fonds.py stocks/entrainement.npz --coeurs 20
+python ajouter_fonds.py stocks/selection.npz --coeurs 20
+python ajouter_fonds.py stocks/test.npz --coeurs 20
+python entrainer.py --famille J1 --tours 5 --pas 200
+python evaluer.py
+
+# 1. Les vrais stocks (une nuit) — UN SEED DIFFÉRENT PAR STOCK
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 1000000 --fonds 100000 --seed 1 --coeurs 20
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 20000   --fonds 20000  --seed 2 --coeurs 20
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 20000   --fonds 20000  --seed 3 --coeurs 20
+python ajouter_fonds.py stocks/entrainement.npz --coeurs 20
+python ajouter_fonds.py stocks/selection.npz --coeurs 20
+python ajouter_fonds.py stocks/test.npz --coeurs 20
+
+# 2. Un modèle seul par famille (vérification, ~1 h chacun)
+python entrainer.py --famille J1 --population 1 --tours 20 --pas 500
+python entrainer.py --famille J3 --population 1 --tours 20 --pas 500 --refluctuer
+
+# 3. Les populations (une nuit)
+python entrainer.py --famille J1 --population 16 --tours 30 --pas 300
+python entrainer.py --famille J2 --population 16 --tours 30 --pas 300
+python entrainer.py --famille J3 --population 16 --tours 30 --pas 300 --refluctuer
+
+# 4. Méta-juge + examen sur le test simulé (une seule fois à la fin)
+python evaluer.py --jury lignees
+
+# 5. Bonus : comparaison rapide avec les 100 histos du premier challenge et la boîte noire
+python comparer_vrais.py --training chemin/training.csv --black_box chemin/black_box.csv
+```
+
+Les sorties : `modeles/` (réseaux + journaux CSV de chaque tour), `resultats/tableau.md` et
+`resultats/resultats.json` (tous les chiffres), `figures/` (les images pour la présentation).
+
+## Ordres de grandeur
+
+Mesurés ici sur un petit serveur (CPU seulement, 4 cœurs) ; sur ton PC tout sera plus rapide.
+
+| Étape | Mesure ici | Estimation sur ton PC (20 cœurs + 4090) |
+| --- | --- | --- |
+| `generer_stocks.py` | ≈ 50 histos/s par cœur | 1 M d'histos en ≈ 20 à 40 min |
+| `ajouter_fonds.py` (GP) | ≈ 25 ms par histo et par cœur | 1 M d'histos en ≈ 20 à 30 min |
+| Scan de vraisemblance vectorisé | reproduit `true_z` (écart moyen 0,005) | ≈ 1 000× plus rapide que la boucle de Bump_Generation |
+
+Les estimations « ton PC » sont des extrapolations, à vérifier avec l'essai en petit (étape 0).
+
+## Ce qu'on a appris en construisant (détails dans `../CAHIER_DE_LABO.md`)
+
+- Les fonds de Bump_Generation vont jusqu'à 10⁶ événements par bin : la moindre erreur relative de
+  modélisation du fond devient une fausse bosse. Les scans classiques (polynôme + bords, GP) plafonnent
+  autour d'AUC 0,67, alors que l'oracle (vrai fond) est à ≈ 0,93. C'est là que les réseaux ont de la marge.
+- Pour les déficits (Z < 0) dans les bins presque vides, `true_z` de Bump_Generation peut dépasser la
+  borne physique (son ajustement laisse le fond + signal devenir négatif, coupé à 10⁻¹²). Sans effet sur
+  les bosses (Z > 0).

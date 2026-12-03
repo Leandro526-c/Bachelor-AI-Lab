@@ -1,0 +1,8 @@
+numpy
+scipy
+pyyaml
+tqdm
+pandas
+scikit-learn
+matplotlib
+# torch : installer la version CUDA à part (voir README)
