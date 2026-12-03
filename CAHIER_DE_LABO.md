@@ -24,6 +24,29 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
 
 ---
 
+### 2026-12-03 14:30 — Essai complet en petit sur le PC de Leandro (étape 0)
+- **Statut :** retenu (validation du pipeline ; chiffres pas encore définitifs)
+- **Objectif :** vérifier que toute la chaîne tourne sur Windows (Python 3.14, torch 2.15 + CUDA, RTX 4090, i7 20 cœurs) et mesurer les vitesses réelles pour planifier les nuits.
+- **Méthode et paramètres :** `generer_stocks.py` (seeds 1, 2, 3 ; 50 % avec bosse ; Z voulu 1 à 10 ; 11 familles de fond de Bump_Generation) ; `ajouter_fonds.py` (fond polynomial + GP) ; `entrainer.py --famille J1 --tours 5 --pas 200` (un seul réseau 192×16, lr 5e-4, wd 1e-4, lot 512) ; `evaluer.py` (méta-juge logistique sur J1 + S_poly + S_gp, ajusté sur la sélection).
+- **Données :** entraînement 20 010 histos, sélection 1 992, test 1 999 (fonds tirés séparément pour chaque stock).
+- **Résultats (test) :**
+
+| Juge | AUC | Précision | Bosses trouvées | Fausses alarmes | Écart Z au pic |
+| --- | --- | --- | --- | --- | --- |
+| J1 (réseau) | 0,817 | 76,5 % | 62,1 % | 9,0 % | −0,69 ± 2,19 |
+| S_poly (scan classique) | 0,671 | 64,4 % | 72,4 % | 43,6 % | −2,93 ± 3,65 |
+| S_gp (scan GP) | 0,585 | 58,7 % | 34,8 % | 17,0 % | −4,57 ± 4,29 |
+| méta-juge | 0,837 | 77,1 % | 65,9 % | 11,6 % | — |
+| moyenne des juges | 0,803 | 72,9 % | 59,1 % | 13,2 % | — |
+| oracle (vrai fond) | 0,935 | 87,3 % | 84,2 % | 9,6 % | 0 |
+
+  - Vitesses : génération ≈ 830 histos/s (20 cœurs) ; entraînement J1 ≈ 10 s par tour de 200 pas (≈ 50 ms par pas, lot 512) ; 5 tours en 0,8 min ; inférence J1 0,02 ms/histo.
+  - Courbe d'apprentissage J1 (AUC sélection par tour) : 0,759 → 0,797 → 0,816 → 0,824 → 0,827, perte 6,8 → 2,1 : **pas encore convergé**.
+  - Bonne position du pic : J1 95 %, S_poly 59 %, S_gp 75 %, oracle 97 %.
+  - Méta-juge : poids dominant sur J1:Zmax (1,88), puis S_poly:Zmax (0,46) et S_gp:Zmax (0,36).
+- **Conclusions :** la chaîne marche de bout en bout sur le PC. Avec seulement 1 000 pas et 20 000 histos, le réseau bat déjà nettement les scans classiques (AUC 0,82 contre 0,67) et le méta-juge gagne encore 0,02 en combinant les juges. Il reste 0,10 d'AUC avant l'oracle : c'est la marge à aller chercher avec plus de données et un entraînement plus long. S_gp est ici plus faible (0,585) que sur le petit essai du serveur (0,67) : à surveiller sur des stocks plus gros. Les 1 999 histos de test donnent une incertitude d'environ ±0,01 sur l'AUC.
+- **Prochaines étapes :** générer les vrais stocks (1 M d'histos ≈ 20 min à cette vitesse), puis entraîner un modèle seul par famille, puis les populations.
+
 ## Entrées
 
 ### 2026-12-03 13:50 — Premiers entraînements minuscules (vérification du code)
