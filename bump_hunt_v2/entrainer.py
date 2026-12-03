@@ -155,7 +155,7 @@ def main():
     p.add_argument("--pas", type=int, default=400, help="pas d'entraînement par réseau et par tour")
     p.add_argument("--lot", type=int, default=512)
     p.add_argument("--largeurs", type=int, nargs="+", default=[128, 160, 176],
-                   help="largeurs tirées au hasard : avec les profondeurs 8/12/16, de 0,55 à 2,03 M de paramètres (plage décidée avec Leandro : 0,5 à 2 M)")
+                   help="largeurs tirées au hasard : avec les profondeurs 8/12/16, de 0,55 à 2,03 M de paramètres (plage du plan de départ : 0,5 à 2 M)")
     p.add_argument("--profondeurs", type=int, nargs="+", default=[8, 12, 16])
     p.add_argument("--n_selection", type=int, default=4000, help="histos de sélection utilisés pour noter")
     p.add_argument("--refluctuer", action="store_true", help="J3 : nouvelle fluctuation de Poisson à chaque lot")
