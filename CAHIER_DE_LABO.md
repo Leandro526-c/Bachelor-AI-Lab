@@ -24,6 +24,8 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
 
 ---
 
+## Entrées
+
 ### 2026-12-03 14:30 — Essai complet en petit sur le PC de Leandro (étape 0)
 - **Statut :** retenu (validation du pipeline ; chiffres pas encore définitifs)
 - **Objectif :** vérifier que toute la chaîne tourne sur Windows (Python 3.14, torch 2.15 + CUDA, RTX 4090, i7 20 cœurs) et mesurer les vitesses réelles pour planifier les nuits.
@@ -46,8 +48,6 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
   - Méta-juge : poids dominant sur J1:Zmax (1,88), puis S_poly:Zmax (0,46) et S_gp:Zmax (0,36).
 - **Conclusions :** la chaîne marche de bout en bout sur le PC. Avec seulement 1 000 pas et 20 000 histos, le réseau bat déjà nettement les scans classiques (AUC 0,82 contre 0,67) et le méta-juge gagne encore 0,02 en combinant les juges. Il reste 0,10 d'AUC avant l'oracle : c'est la marge à aller chercher avec plus de données et un entraînement plus long. S_gp est ici plus faible (0,585) que sur le petit essai du serveur (0,67) : à surveiller sur des stocks plus gros. Les 1 999 histos de test donnent une incertitude d'environ ±0,01 sur l'AUC.
 - **Prochaines étapes :** générer les vrais stocks (1 M d'histos ≈ 20 min à cette vitesse), puis entraîner un modèle seul par famille, puis les populations.
-
-## Entrées
 
 ### 2026-12-03 13:50 — Premiers entraînements minuscules (vérification du code)
 - **Statut :** exploration (arrêté à la demande de Leandro : les vrais entraînements se feront sur son PC)
