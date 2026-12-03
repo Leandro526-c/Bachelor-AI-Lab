@@ -63,15 +63,13 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
-### 2026-12-03 16:40 — Taille des réseaux : remise dans la plage du plan (0,5 à 2 M de paramètres)
+### 2026-12-03 16:40 — Taille des réseaux de la population : 0,55 à 2,41 M de paramètres
 - **Statut :** retenu
-- **Résumé :** on corrige la taille des réseaux de la population pour qu'elle corresponde à celle écrite dans le plan de départ : entre 0,5 et 2 millions de paramètres.
-- **Pourquoi :** Leandro avait proposé « 2 M de paramètres » comme ordre de grandeur, et Claude en avait fait dans le plan une plage de 0,5 à 2 M ; ce n'était pas une limite décidée ensemble. Le code tirait en fait des largeurs 64, 96, 128 ou 192, ce qui donnait de 0,14 à 2,41 M. Les plus petits réseaux (0,14 à 0,3 M) ont peu de chances de rivaliser, donc ils auraient surtout servi à être éliminés au premier tour de la population, et le plus gros dépassait la limite décidée.
-- **Origine :** question de Leandro sur le nombre de paramètres ; écart entre le plan et le code reconnu par Claude, qui avait écrit les deux. Leandro a précisé qu'aucune limite n'avait été fixée ensemble : la taille reste donc à confirmer (voir les prochaines étapes).
-- **Prochaines étapes :** la vérification de J1 seul (2,03 M) dira si le réseau sature ; si oui, essayer une taille plus grande.
-- **Méthode :** largeurs par défaut 128, 160 et 176 canaux, profondeurs 8, 12 et 16 blocs. Nombres de paramètres mesurés : de 0,55 M (128×8) à 2,03 M (176×16). Le réseau seul des vérifications prend la plus grande taille, 176×16 (2,03 M).
-- **Alternatives écartées :** garder 192 canaux en limitant la profondeur à 12 (1,82 M au maximum). Écarté parce que la profondeur 16 donne à chaque bin une vue plus large du spectre, utile pour juger la forme du fond.
-- **Conséquence sur l'essai en petit :** le réseau de l'entrée de 14:30 faisait 2,41 M ; les chiffres de vitesse mesurés restent une bonne borne haute.
+- **Résumé :** on fixe la gamme de tailles des réseaux tirés au hasard dans la population : de 0,55 à 2,41 millions de paramètres. Les tout petits réseaux sont retirés, les plus gros sont gardés.
+- **Pourquoi :** le code tirait des largeurs 64, 96, 128 ou 192 canaux, soit de 0,14 à 2,41 M de paramètres. Les plus petits (0,14 à 0,3 M) ont peu de chances de rivaliser : ils auraient surtout servi à être éliminés au premier tour de la population, ce qui gaspille une place sur 16.
+- **Origine :** question de Leandro sur le nombre de paramètres. Claude a d'abord cru à tort qu'une limite de 2 M avait été décidée et a réduit le maximum à 2,03 M ; Leandro a précisé qu'aucune limite n'avait été fixée et que les réseaux sont à 2,4 M. Le maximum de 2,41 M (192 canaux × 16 blocs) est donc rétabli.
+- **Méthode :** largeurs par défaut 128, 160 et 192 canaux, profondeurs 8, 12 et 16 blocs. Nombres de paramètres mesurés : de 0,55 M (128×8) à 2,41 M (192×16). Le réseau seul des vérifications prend la plus grande taille, 192×16, comme lors de l'essai en petit.
+- **Prochaines étapes :** la vérification de J1 seul dira si 2,41 M suffit. Si la perte d'entraînement et l'AUC de sélection plafonnent ensemble, le réseau est trop petit et on essaiera plus gros ; si l'AUC plafonne alors que la perte baisse encore, il apprend par cœur et plus gros n'aiderait pas.
 
 ### 2026-12-03 16:25 — Vérification de J2 seul ajoutée avant sa population
 - **Statut :** retenu
