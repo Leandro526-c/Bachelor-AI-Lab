@@ -20,19 +20,28 @@ Le dépôt de Theresa n'est **jamais modifié** : on le clone à côté et nos s
 Chaque famille de réseaux peut être entraînée en **population évolutive** (Population Based Training) :
 16 réseaux d'architectures variées, les moins bons copient les meilleurs à chaque tour.
 
-## Installation (Windows, une fois)
+## Installation (Windows, une fois, dans PowerShell)
 
-```bash
-cd Bachelor-AI-Lab
-git pull
-cd ..
-git clone https://github.com/theresa-reisch/Bump_Generation.git     # à côté, en lecture seule
-cd Bachelor-AI-Lab/bump_hunt_v2
-python -m venv venv
-venv\Scripts\activate
-# PyTorch avec CUDA : prends la commande exacte sur https://pytorch.org/get-started/locally/ (Windows, Pip, CUDA)
+```powershell
+# 1. Installer Git, puis FERMER et rouvrir PowerShell
+winget install --id Git.Git -e
+
+# 2. Un dossier de travail, avec les deux dépôts côte à côte
+cd ~
+mkdir CERN
+cd CERN
+git clone https://github.com/Leandro526-c/Bachelor-AI-Lab.git        # ton dépôt (une fenêtre de connexion GitHub peut s'ouvrir)
+git clone https://github.com/theresa-reisch/Bump_Generation.git      # celui de Theresa, en lecture seule
+
+# 3. Les bibliothèques, dans le Python où PyTorch + CUDA marche déjà
+cd Bachelor-AI-Lab\bump_hunt_v2
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # doit afficher True
 pip install -r requirements.txt
 ```
+
+Si la ligne de vérification n'affiche pas `True`, installe PyTorch avec CUDA avec la commande exacte de
+https://pytorch.org/get-started/locally/ (Windows, Pip, CUDA). Les jours suivants : `cd ~\CERN\Bachelor-AI-Lab`,
+puis `git pull` pour récupérer les mises à jour.
 
 Tout se lance **dans un terminal**, pas dans Jupyter (le multiprocessing de Windows n'aime pas les notebooks).
 
