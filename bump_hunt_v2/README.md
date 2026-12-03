@@ -58,7 +58,7 @@ python ajouter_fonds.py stocks/test.npz --coeurs 20
 python entrainer.py --famille J1 --tours 5 --pas 200
 python evaluer.py
 
-# 1. Les vrais stocks (≈ 1 h 30 sur le PC, 32 Go de RAM) — UN SEED DIFFÉRENT PAR STOCK
+# 1. Les vrais stocks (≈ 1 h 30 ; taille limitée par la RAM, voir le cahier de labo) — UN SEED DIFFÉRENT PAR STOCK
 python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 2000000 --fonds 200000 --seed 1 --coeurs 20
 python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 20000   --fonds 20000  --seed 2 --coeurs 20
 python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 50000   --fonds 50000  --seed 3 --coeurs 20
@@ -87,7 +87,7 @@ Les sorties : `modeles/` (réseaux + journaux CSV de chaque tour), `resultats/ta
 
 ## Ordres de grandeur
 
-Mesurés sur le PC de Leandro (i7 20 cœurs, RTX 4090, 32 Go) pendant l'essai en petit du 3 décembre 2026.
+Mesurés sur le PC de calcul du projet pendant l'essai en petit du 3 décembre 2026 (caractéristiques : section « Matériel » de `CAHIER_DE_LABO.md`).
 
 | Étape | Mesure | Conséquence |
 | --- | --- | --- |
