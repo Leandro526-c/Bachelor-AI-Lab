@@ -77,6 +77,7 @@ python entrainer.py --famille J2 --population 16 --tours 40 --pas 1000
 python entrainer.py --famille J3 --population 16 --tours 40 --pas 1000 --refluctuer
 
 # 4. Méta-juge + examen sur le test simulé (une seule fois à la fin)
+python ancien_scan.py stocks/test.npz --n 5000 --coeurs 20   # l'ancien scan du premier challenge, pour comparer (≈ 10 min)
 python evaluer.py --jury lignees
 
 # 5. Bonus : comparaison rapide avec les 100 histos du premier challenge et la boîte noire

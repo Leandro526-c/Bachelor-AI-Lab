@@ -107,11 +107,14 @@ def main():
         par_famille[str(nom_f)]["meta_juge"] = round(auc(p_t[k], lab_t[k]), 3)
         par_famille[str(nom_f)]["oracle"] = round(auc(z_max(test["true_z"][k], m_t[k]), lab_t[k]), 3)
 
-    # ---------------- sauvegardes ----------------
+    # ---------------- comparaison avec l'ancien scan du premier challenge (si ancien_scan.py a tourné) ----------------
     out = Path(args.sortie)
     out.mkdir(exist_ok=True)
+    ancien = comparer_ancien_scan(args.test, test, z_test, noms, p_t, res, out)
+
+    # ---------------- sauvegardes ----------------
     with open(out / "resultats.json", "w") as f:
-        json.dump(dict(juges=res, poids_meta_juge=poids, auc_par_famille=par_famille,
+        json.dump(dict(juges=res, poids_meta_juge=poids, auc_par_famille=par_famille, comparaison_ancien_scan=ancien,
                        n_selection=int(len(lab_s)), n_test=int(len(lab_t))), f, indent=2)
     lignes = ["| Juge | AUC | Précision | Bosses trouvées | Fausses alarmes | Écart Z au pic (moy. ± disp.) | ms / histo |",
               "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -131,6 +134,39 @@ def main():
 
     figures(test, z_test, noms, p_t, lab_t, fond_j3, res, Path(args.figures))
     print(f"Résultats : {out / 'tableau.md'} | figures : {args.figures}/")
+
+
+def comparer_ancien_scan(chemin_test, test, z_test, noms, p_t, res, out):
+    """Compare tous les juges à l'ancien scan (premier challenge) sur le MÊME sous-ensemble du test.
+    Chaque juge garde le seuil choisi sur la sélection ; l'ancien scan garde sa règle d'origine (Z > 3,5)."""
+    f = Path(chemin_test).with_name(Path(chemin_test).stem + "_ancien_scan.npz")
+    if not f.exists():
+        return None
+    a = np.load(f)
+    garde = a["idx"] < len(test["label"])
+    idx, za = a["idx"][garde], a["z"][garde]
+    lab = test["label"][idx]
+    m = test["mask"][idx]
+    lignes = [f"Sous-ensemble commun : {len(idx)} histos du test, tirés au hasard.", "",
+              "| Juge | AUC | Précision | Bosses trouvées | Fausses alarmes |", "| --- | --- | --- | --- | --- |"]
+    comp = {}
+
+    def ligne(nom, score, seuil):
+        d = score > seuil
+        r = dict(auc=auc(score, lab), precision=float((d == lab.astype(bool)).mean()),
+                 bosses_trouvees=float(d[lab == 1].mean()), fausses_alarmes=float(d[lab == 0].mean()))
+        comp[nom] = r
+        lignes.append(f"| {nom} | {r['auc']:.3f} | {r['precision']:.1%} | {r['bosses_trouvees']:.1%} | {r['fausses_alarmes']:.1%} |")
+
+    ligne("ancien scan (Z > 3,5)", za, 3.5)
+    for n in noms:
+        ligne(n, z_max(z_test[n][idx], m), res[n]["seuil"])
+    ligne("méta-juge", p_t[idx], res["meta_juge"]["seuil"])
+    ligne("oracle", z_max(test["true_z"][idx], m), res["oracle"]["seuil"])
+    texte = "\n".join(lignes)
+    (out / "comparaison_ancien_scan.md").write_text(texte + "\n")
+    print("\nComparaison avec l'ancien scan du premier challenge :\n" + texte)
+    return comp
 
 
 def figures(test, z_test, noms, p_t, lab_t, fond_j3, res, dossier):

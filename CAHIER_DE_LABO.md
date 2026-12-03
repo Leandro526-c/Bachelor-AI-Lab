@@ -63,6 +63,16 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 16:50 — L'ancien scan du premier challenge ajouté comme point de comparaison
+- **Statut :** en cours (code prêt, à lancer à la fin avec les vrais modèles)
+- **Résumé :** la méthode classique qui avait obtenu 92 % sur les 100 histos du premier challenge est appliquée telle quelle aux données de Bump_Generation, et comparée aux nouveaux juges sur exactement les mêmes histos.
+- **Pourquoi :** c'était la meilleure méthode du premier challenge. Pour savoir si le nouveau système est vraiment un progrès, il faut le comparer à elle sur les mêmes données, et pas seulement au scan S_poly, qui en est une version simplifiée.
+- **Origine :** question de Leandro (« à la fin, on pourra comparer avec cette même méthode, une parmi d'autres ? ») ; script écrit par Claude.
+- **Méthode :** `ancien_scan.py` reprend sans modification les fonctions de `scan_vraisemblance.py` (4 familles de fond ajustées par vraisemblance de Poisson, gaussienne de 0,5 à 4 bins, 3 bins de garde à chaque bord, Z = √Δdéviance) et garde sa règle de décision d'origine, Z > 3,5. Il tourne sur 5 000 histos du test tirés au hasard, parce qu'il est lent (≈ 1,6 s par histo et par cœur). `evaluer.py` compare ensuite tous les juges sur ce même sous-ensemble, chacun avec son seuil choisi sur la sélection, et écrit `resultats/comparaison_ancien_scan.md`.
+- **Alternatives écartées :** l'ajouter comme juge du méta-juge. Il ne donne qu'un Z par histo et non une courbe Z(m), et il est trop lent pour tourner sur les 20 000 histos de la sélection.
+- **Limite à garder en tête :** ses 4 familles de fond avaient été choisies en regardant les 100 vrais histos, et il ne cherche pas de bosse dans les 3 premiers et 3 derniers bins, alors que Bump_Generation peut en mettre partout. La comparaison mesure donc aussi à quel point cette méthode était adaptée à l'ancien challenge.
+- **Résultats :** vérifié sur 40 histos du petit serveur (0 échec, 1,6 s par histo) ; chiffres sans valeur à cette taille.
+
 ### 2026-12-03 16:45 — Réseaux plus gros (5 à 10 M de paramètres) : écartés
 - **Statut :** écarté
 - **Résumé :** on s'est demandé si des réseaux 2 à 4 fois plus gros feraient mieux. On garde 2,4 M de paramètres au maximum.
