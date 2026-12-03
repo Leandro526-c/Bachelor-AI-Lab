@@ -63,6 +63,23 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 18:15 — Vérification de J3 seul (fond appris + scan) sur le vrai stock
+- **Statut :** retenu
+- **Résumé :** on entraîne un seul réseau J3 pendant environ 30 minutes. Contrairement à J1 et J2, J3 ne prédit pas directement la significance : il devine la forme du fond, puis la significance est calculée avec la formule statistique classique (scan de vraisemblance).
+- **Pourquoi :** même raison que pour J1 et J2 : vérifier qu'il apprend avant de lui consacrer une population entière, et mesurer sa durée, qui est différente parce que chaque évaluation fait un scan de vraisemblance.
+- **Origine :** étape prévue dans le plan (proposition de Claude).
+- **Méthode et paramètres :** `entrainer.py --famille J3 --population 1 --tours 20 --pas 1000 --refluctuer`, réseau 192 × 16 (2,42 M de paramètres), lr 5e-4, wd 1e-4, paquets de 512. `--refluctuer` tire un nouveau bruit de Poisson à chaque paquet : c'est possible pour J3 parce que sa cible (le vrai fond) ne dépend pas du bruit, contrairement à `true_z`.
+- **Résultats :**
+  - **AUC de sélection 0,847** au dernier tour (32,4 min). Courbe : 0,781 (tour 1) → 0,825 (5) → 0,831 (10) → 0,844 (15) → 0,847 (20).
+  - Écart moyen au vrai Z au pic : 2,55 → 1,17.
+  - La perte (écart au vrai fond en unités de σ²) passe de 102 au premier tour à ≈ 0,35, puis reste bruitée, ce qui est attendu puisque chaque paquet a un nouveau bruit.
+  - Durée : ≈ 93 s par tour de 1 000 pas, contre ≈ 50 s pour J1. La différence vient surtout de l'évaluation, qui fait un scan de vraisemblance en double précision sur 4 000 histos à chaque tour.
+- **Conclusions :**
+  - J3 arrive au niveau de J1 (0,847 contre 0,850) et progresse encore à la fin (+0,003 sur les 5 derniers tours) : il bénéficiera aussi d'un entraînement plus long.
+  - Classement des vérifications : J2 (0,879) > J1 (0,850) ≈ J3 (0,847). Les trois familles apprennent, et elles regardent les données de façons différentes, ce qui est ce dont le méta-juge a besoin.
+  - **Problème de durée :** une population J3 avec les réglages prévus (16 réseaux × 40 tours × 1 000 pas) prendrait ≈ 16 h, pas 7 h. Il faudra adapter ses réglages (moins d'évaluations, ou moins d'histos de sélection par évaluation).
+- **Prochaines étapes :** population J1 cette nuit ; réglages de la population J3 à revoir avant de la lancer.
+
 ### 2026-12-03 16:55 — Vérifications de J1 et J2 seuls sur le vrai stock (2 M d'histos)
 - **Statut :** retenu
 - **Résumé :** avant de lancer les populations, on entraîne un seul réseau J1 (comptages seuls) et un seul réseau J2 (comptages + avis du processus gaussien) pendant environ 17 minutes chacun, pour vérifier qu'ils apprennent bien et voir lequel va le plus loin.
