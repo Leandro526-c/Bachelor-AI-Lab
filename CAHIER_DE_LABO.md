@@ -63,6 +63,14 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 16:25 — Vérification de J2 seul ajoutée avant sa population
+- **Statut :** retenu
+- **Résumé :** avant de lancer les 16 réseaux J2 pendant toute une journée, on entraîne d'abord un seul J2 pendant environ 20 minutes pour vérifier qu'il apprend bien.
+- **Pourquoi :** le plan prévoyait cette vérification pour J1 et J3 seulement, en pensant que J2 ressemblait assez à J1 (même réseau, même cible `true_z`) pour être couvert par sa vérification. Mais J2 reçoit en plus les écarts au fond GP, et le juge S_gp a été faible lors de l'essai en petit (AUC 0,585). Si ces entrées gênent le réseau au lieu de l'aider, mieux vaut le voir en 20 minutes qu'après 7 heures.
+- **Origine :** question de Leandro (« et J2, on ne la teste pas ? ») ; Claude a reconnu que l'avoir sautée était un raccourci et l'a ajoutée au README.
+- **Méthode :** `entrainer.py --famille J2 --population 1 --tours 20 --pas 1000`, mêmes réglages que la vérification J1, pour pouvoir comparer les deux courbes d'apprentissage directement.
+- **Ce qu'on regardera :** si l'AUC de J2 sur la sélection monte au moins aussi vite que celle de J1. Si elle reste nettement en dessous, les entrées GP sont à revoir avant la population.
+
 ### 2026-12-03 16:00 — Règle : expliquer et justifier chaque entrée
 - **Statut :** retenu
 - **Résumé :** chaque entrée de ce cahier commence désormais par un résumé simple, puis dit pourquoi on l'a faite, d'où vient l'idée et ce qu'on a écarté.
