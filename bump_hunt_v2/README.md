@@ -68,6 +68,7 @@ python ajouter_fonds.py stocks/test.npz --coeurs 20
 
 # 2. Un modèle seul par famille (vérification, ≈ 20 min chacun) : regarder dans le journal CSV quand l'AUC plafonne
 python entrainer.py --famille J1 --population 1 --tours 20 --pas 1000
+python entrainer.py --famille J2 --population 1 --tours 20 --pas 1000
 python entrainer.py --famille J3 --population 1 --tours 20 --pas 1000 --refluctuer
 
 # 3. Les populations (≈ 7 h chacune : J1 jeudi soir, J2 vendredi journée, J3 vendredi soir)
