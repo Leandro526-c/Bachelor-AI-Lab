@@ -63,6 +63,24 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 16:55 — Vérifications de J1 et J2 seuls sur le vrai stock (2 M d'histos)
+- **Statut :** retenu
+- **Résumé :** avant de lancer les populations, on entraîne un seul réseau J1 (comptages seuls) et un seul réseau J2 (comptages + avis du processus gaussien) pendant environ 17 minutes chacun, pour vérifier qu'ils apprennent bien et voir lequel va le plus loin.
+- **Pourquoi :** une population prend ≈ 7 h. Si un réseau n'apprend pas, ou si l'information du GP gêne J2 au lieu de l'aider (S_gp était faible à l'essai en petit), il vaut mieux le voir en 17 minutes.
+- **Origine :** étape prévue dans le plan (proposition de Claude) ; vérification de J2 ajoutée à la demande de Leandro (entrée de 16:25).
+- **Méthode et paramètres :** `entrainer.py --population 1 --tours 20 --pas 1000`, un réseau 192 × 16 (2,41 M de paramètres), lr 5e-4, wd 1e-4, paquets de 512, soit 20 000 pas (≈ 10 M d'histos vus, 5 passages sur le stock). Note sur 4 000 histos de la sélection après chaque tour.
+- **Données :** entraînement 1 996 760 histos ; sélection 20 000 (4 000 utilisés pour noter).
+- **Résultats :**
+  - **J1 : AUC de sélection 0,850** au meilleur tour (16,7 min). Courbe : 0,822 (tour 1) → 0,839 (5) → 0,846 (10) → 0,848 (15) → 0,850 (19–20). Perte d'entraînement 3,23 → 1,39, toujours en baisse. Écart moyen au vrai Z au pic : 1,43 → 1,01.
+  - **J2 : AUC de sélection 0,879** au meilleur tour (17,1 min). Le journal tour par tour de J2 a été effacé par un second lancement de J2, arrêté juste après (fichier CSV vide à 16:50:56) ; le modèle et le résumé du premier lancement, eux, sont intacts.
+  - Vitesse : ≈ 50 s par tour de 1 000 pas, soit ≈ 50 ms par pas, comme à l'essai en petit.
+- **Conclusions :**
+  - Avec 100 fois plus de données et 20 fois plus de pas qu'à l'essai en petit, J1 passe de 0,827 à 0,850.
+  - Sa perte et son AUC progressent encore lentement ensemble à la fin (≈ +0,001 par tour) : le réseau n'est pas trop petit, il lui faut surtout plus de pas, ce que les populations (40 000 pas) lui donneront.
+  - **L'avis du GP aide nettement : J2 fait +0,03 d'AUC par rapport à J1**, alors que le GP seul (S_gp) est faible. Le réseau sait donc corriger le GP et s'en servir.
+  - La copie du stock sur la carte graphique n'a pas changé la vitesse mesurée : soit elle n'était pas encore récupérée (`git pull`) quand J1 a été lancé, soit la carte graphique était déjà le facteur limitant. À confirmer sur la prochaine mesure.
+- **Prochaines étapes :** vérification de J3 (en cours), puis population J1 pour la nuit.
+
 ### 2026-12-03 16:50 — L'ancien scan du premier challenge ajouté comme point de comparaison
 - **Statut :** en cours (code prêt, à lancer à la fin avec les vrais modèles)
 - **Résumé :** la méthode classique qui avait obtenu 92 % sur les 100 histos du premier challenge est appliquée telle quelle aux données de Bump_Generation, et comparée aux nouveaux juges sur exactement les mêmes histos.
