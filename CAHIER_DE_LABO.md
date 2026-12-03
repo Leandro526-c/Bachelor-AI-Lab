@@ -63,6 +63,15 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 16:40 — Taille des réseaux : remise dans la plage décidée (0,5 à 2 M de paramètres)
+- **Statut :** retenu
+- **Résumé :** on corrige la taille des réseaux de la population pour qu'elle corresponde à ce qui avait été décidé au départ : entre 0,5 et 2 millions de paramètres.
+- **Pourquoi :** le plan décidé avec Leandro prévoyait des réseaux de 0,5 à 2 M de paramètres. Le code tirait en fait des largeurs 64, 96, 128 ou 192, ce qui donnait de 0,14 à 2,41 M. Les plus petits réseaux (0,14 à 0,3 M) ont peu de chances de rivaliser, donc ils auraient surtout servi à être éliminés au premier tour de la population, et le plus gros dépassait la limite décidée.
+- **Origine :** question de Leandro (« on n'avait pas décidé ensemble du nombre de paramètres ? ») ; écart reconnu par Claude, qui avait écrit le code.
+- **Méthode :** largeurs par défaut 128, 160 et 176 canaux, profondeurs 8, 12 et 16 blocs. Nombres de paramètres mesurés : de 0,55 M (128×8) à 2,03 M (176×16). Le réseau seul des vérifications prend la plus grande taille, 176×16 (2,03 M).
+- **Alternatives écartées :** garder 192 canaux en limitant la profondeur à 12 (1,82 M au maximum). Écarté parce que la profondeur 16 donne à chaque bin une vue plus large du spectre, utile pour juger la forme du fond.
+- **Conséquence sur l'essai en petit :** le réseau de l'entrée de 14:30 faisait 2,41 M ; les chiffres de vitesse mesurés restent une bonne borne haute.
+
 ### 2026-12-03 16:25 — Vérification de J2 seul ajoutée avant sa population
 - **Statut :** retenu
 - **Résumé :** avant de lancer les 16 réseaux J2 pendant toute une journée, on entraîne d'abord un seul J2 pendant environ 20 minutes pour vérifier qu'il apprend bien.
