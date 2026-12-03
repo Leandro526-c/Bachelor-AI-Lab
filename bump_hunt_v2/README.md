@@ -58,22 +58,22 @@ python ajouter_fonds.py stocks/test.npz --coeurs 20
 python entrainer.py --famille J1 --tours 5 --pas 200
 python evaluer.py
 
-# 1. Les vrais stocks (une nuit) — UN SEED DIFFÉRENT PAR STOCK
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 1000000 --fonds 100000 --seed 1 --coeurs 20
+# 1. Les vrais stocks (≈ 1 h 30 sur le PC, 32 Go de RAM) — UN SEED DIFFÉRENT PAR STOCK
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 2000000 --fonds 200000 --seed 1 --coeurs 20
 python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 20000   --fonds 20000  --seed 2 --coeurs 20
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 20000   --fonds 20000  --seed 3 --coeurs 20
+python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 50000   --fonds 50000  --seed 3 --coeurs 20
 python ajouter_fonds.py stocks/entrainement.npz --coeurs 20
 python ajouter_fonds.py stocks/selection.npz --coeurs 20
 python ajouter_fonds.py stocks/test.npz --coeurs 20
 
-# 2. Un modèle seul par famille (vérification, ~1 h chacun)
-python entrainer.py --famille J1 --population 1 --tours 20 --pas 500
-python entrainer.py --famille J3 --population 1 --tours 20 --pas 500 --refluctuer
+# 2. Un modèle seul par famille (vérification, ≈ 20 min chacun) : regarder dans le journal CSV quand l'AUC plafonne
+python entrainer.py --famille J1 --population 1 --tours 20 --pas 1000
+python entrainer.py --famille J3 --population 1 --tours 20 --pas 1000 --refluctuer
 
-# 3. Les populations (une nuit)
-python entrainer.py --famille J1 --population 16 --tours 30 --pas 300
-python entrainer.py --famille J2 --population 16 --tours 30 --pas 300
-python entrainer.py --famille J3 --population 16 --tours 30 --pas 300 --refluctuer
+# 3. Les populations (≈ 7 h chacune : J1 jeudi soir, J2 vendredi journée, J3 vendredi soir)
+python entrainer.py --famille J1 --population 16 --tours 40 --pas 1000
+python entrainer.py --famille J2 --population 16 --tours 40 --pas 1000
+python entrainer.py --famille J3 --population 16 --tours 40 --pas 1000 --refluctuer
 
 # 4. Méta-juge + examen sur le test simulé (une seule fois à la fin)
 python evaluer.py --jury lignees
@@ -87,15 +87,14 @@ Les sorties : `modeles/` (réseaux + journaux CSV de chaque tour), `resultats/ta
 
 ## Ordres de grandeur
 
-Mesurés ici sur un petit serveur (CPU seulement, 4 cœurs) ; sur ton PC tout sera plus rapide.
+Mesurés sur le PC de Leandro (i7 20 cœurs, RTX 4090, 32 Go) pendant l'essai en petit du 3 décembre 2026.
 
-| Étape | Mesure ici | Estimation sur ton PC (20 cœurs + 4090) |
+| Étape | Mesure | Conséquence |
 | --- | --- | --- |
-| `generer_stocks.py` | ≈ 50 histos/s par cœur | 1 M d'histos en ≈ 20 à 40 min |
-| `ajouter_fonds.py` (GP) | ≈ 25 ms par histo et par cœur | 1 M d'histos en ≈ 20 à 30 min |
+| `generer_stocks.py` | ≈ 830 histos/s | 2 M d'histos en ≈ 40 min |
+| `entrainer.py` (réseau 192×16, lot 512) | ≈ 50 ms par pas | 40 000 pas × 16 réseaux ≈ 7 h par famille |
+| RAM | ≈ 8 Go par million d'histos au pic (estimation) | 32 Go → 2 M d'histos au maximum |
 | Scan de vraisemblance vectorisé | reproduit `true_z` (écart moyen 0,005) | ≈ 1 000× plus rapide que la boucle de Bump_Generation |
-
-Les estimations « ton PC » sont des extrapolations, à vérifier avec l'essai en petit (étape 0).
 
 ## Ce qu'on a appris en construisant (détails dans `../CAHIER_DE_LABO.md`)
 
