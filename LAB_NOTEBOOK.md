@@ -35,7 +35,7 @@ The spectra used are simulated with **Bump_Generation**, a generator published b
 - The hardware is described only once, in the "Hardware" section below. Entries mention it only when it explains a choice (a memory limit, for example).
 - An abandoned test or a negative result is recorded like the others: that is often where we learn the most.
 - Third-party repositories (e.g. `theresa-reisch/Bump_Generation`) are **read-only**: we clone and read them, we never modify them.
-- Entries up to 2026-12-03 18:15 were written in French and translated into English on 2026-12-03 (see the entry of 21:20).
+- Entries up to 2026-12-03 18:15 were written in French and translated into English on 2026-12-03. Their commands keep the old French script and option names, as they were run; the entry of 21:20 gives the English equivalents.
 
 ## Entry template
 
@@ -73,13 +73,34 @@ The run times in this notebook were measured on two machines:
 - **Rejected alternatives:** committing the files to git (GitHub refuses files over 100 MB, and the training file is 2.1 GB); Git LFS (the free quota is far too small); a cloud drive link (separate from the code, so easier to lose track of which version was used).
 - **Note:** if the stocks are ever regenerated, a new release (e.g. `stocks-v2`) will be published instead of replacing this one, so results stay traceable.
 
-### 2026-12-03 21:20 — Repository switched to English
-- **Status:** in progress
-- **Summary:** the whole repository (README, lab notebook, then code comments and messages) is translated from French into English.
-- **Why:** the repository is going to be opened to other people, starting with someone who asked for the simulated histograms, and it must be readable by people who don't speak French.
-- **Origin:** Leandro's request ("the repository must be in English").
-- **Method:** the existing entries are translated faithfully, without changing their content, numbers or dates. Script and option names (e.g. `entrainer.py --famille`) are unchanged for now, pending Leandro's choice of whether to rename them too.
-- **Rejected alternatives:** keeping a French and an English copy side by side (two files to keep in sync, and they would drift apart).
+### 2026-12-03 21:20 — Repository switched to English, names included
+- **Status:** kept
+- **Summary:** the whole repository is translated from French into English: this notebook (renamed from `CAHIER_DE_LABO.md` to `LAB_NOTEBOOK.md`), the README, and the code itself, including the names of the scripts, their options and the files they write.
+- **Why:** the repository is going to be opened to other people, starting with someone who asked for the simulated histograms, and it must be readable by people who don't speak French. Translating only the text would have left commands like `entrainer.py --famille J1`, which an English reader can't guess.
+- **Origin:** Leandro's request ("the repository must be in English"); Claude asked whether to rename the scripts and options too, and Leandro chose to translate everything, names included.
+- **Method:**
+  - Past entries are translated faithfully, without changing their content, numbers or dates. Their commands keep the French names they were run with.
+  - Name mapping:
+
+| Before | After |
+| --- | --- |
+| `generer_stocks.py --nom --fonds --coeurs --sans --seulement --sortie` | `generate_stocks.py --name --backgrounds --cores --without --only --out` |
+| `ajouter_fonds.py --coeurs --sans_gp --lot` | `add_backgrounds.py --cores --no_gp --batch` |
+| `entrainer.py --famille --entrainement --tours --pas --lot --largeurs --profondeurs --refluctuer --stock_cpu --sortie` | `train.py --family --train --rounds --steps --batch --widths --depths --fresh_noise --stock_on_cpu --out` |
+| `evaluer.py --modeles --jury meilleurs/lignees --sortie` | `evaluate.py --models --jury best/lineages --out` |
+| `ancien_scan.py --coeurs` | `old_scan.py --cores` |
+| `comparer_vrais.py --modeles --resultats` | `compare_real.py --models --results` |
+| `commun.py`, `modeles.py`, `juges.py` | `common.py`, `networks.py`, `judges.py` |
+| `stocks/entrainement.npz`, `*_infos.yaml` | `stocks/train.npz`, `*_info.yaml` |
+| `modeles/J1_meilleur.pt`, `J1_lignee1.pt`, `*_journal.csv`, `*_resume.json` | `models/J1_best.pt`, `J1_lineage1.pt`, `*_log.csv`, `*_summary.json` |
+| `resultats/tableau.md`, `resultats.json` | `results/table.md`, `results.json` |
+
+  - The computations are unchanged. Checked by running the old French `evaluer.py` and the new `evaluate.py` on the same 800 selection and test histos with the same models: identical AUC, accuracy and Z errors for every judge and for the meta-judge. Short training runs of J1 (population of 4), J2 and J3 (`--fresh_noise`), `old_scan.py` and the stock assembly of `generate_stocks.py` were also checked.
+  - `migrate_to_english.py` renames files made before the translation (stocks, models of the checks and of the J1 population running tonight). It rewrites the model files with English key names and reloads each one to check that the weights are intact. The stocks published in release `stocks-v1` keep their French file names; their two French internal keys (`famille`, `familles`) are read directly by `common.load_stock`, so the 2 GB file doesn't have to be rewritten.
+- **Rejected alternatives:**
+  - Translating only the text and keeping the French names (Leandro's choice; the commands would have stayed unreadable for others).
+  - Keeping a French and an English copy side by side (two versions to keep in sync, which would drift apart).
+  - Republishing the stocks with English names (2.1 GB to upload again for a simple rename).
 
 ### 2026-12-03 18:15 — Check of a single J3 (learned background + scan) on the real stock
 - **Status:** kept

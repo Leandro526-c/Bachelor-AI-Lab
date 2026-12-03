@@ -5,4 +5,4 @@ tqdm
 pandas
 scikit-learn
 matplotlib
-# torch : installer la version CUDA à part (voir README)
+# torch: install the CUDA build separately (see README)

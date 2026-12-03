@@ -45,67 +45,80 @@ then `git pull` to get the updates.
 
 Run everything **in a terminal**, not in Jupyter (Windows multiprocessing doesn't work well with notebooks).
 
+## Files made before the English translation (3 December 2026)
+
+The scripts, options and output files were renamed from French to English on 3 December 2026
+(e.g. `entrainer.py --famille J1` became `train.py --family J1`; mapping in `../LAB_NOTEBOOK.md`).
+If you already have stocks or models from before, run this once, from `bump_hunt_v2/`, when no training is running:
+
+```bash
+python migrate_to_english.py            # shows what it would rename
+python migrate_to_english.py --apply    # renames (stocks/entrainement.npz -> train.npz, modeles/ -> models/, J1_meilleur.pt -> J1_best.pt…)
+```
+
 ## Getting the stocks without generating them
 
 The stocks used in the lab notebook are published as the GitHub Release
 [`stocks-v1`](https://github.com/Leandro526-c/Bachelor-AI-Lab/releases/tag/stocks-v1):
 `entrainement.npz` (training, 2.1 GB), `selection.npz`, `test.npz` and their `*_infos.yaml` (settings and seeds).
-Put them in `bump_hunt_v2/stocks/` and skip step 1 below.
+They were made before the repository was translated to English, so they keep their French names: put them in
+`bump_hunt_v2/stocks/`, run `python migrate_to_english.py --apply` (it renames `entrainement.npz` to `train.npz`),
+and skip step 1 below.
 
 ## Running, in order
 
 ```bash
 # 0. Full small-scale run (≈ 10 min): checks that everything works before launching the overnight runs
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 20000 --fonds 2000 --seed 1 --coeurs 20
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 2000  --fonds 2000 --seed 2 --coeurs 20
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 2000  --fonds 2000 --seed 3 --coeurs 20
-python ajouter_fonds.py stocks/entrainement.npz --coeurs 20
-python ajouter_fonds.py stocks/selection.npz --coeurs 20
-python ajouter_fonds.py stocks/test.npz --coeurs 20
-python entrainer.py --famille J1 --tours 5 --pas 200
-python evaluer.py
+python generate_stocks.py --bumpgen ../../Bump_Generation --name train     --histos 20000 --backgrounds 2000 --seed 1 --cores 20
+python generate_stocks.py --bumpgen ../../Bump_Generation --name selection --histos 2000  --backgrounds 2000 --seed 2 --cores 20
+python generate_stocks.py --bumpgen ../../Bump_Generation --name test      --histos 2000  --backgrounds 2000 --seed 3 --cores 20
+python add_backgrounds.py stocks/train.npz --cores 20
+python add_backgrounds.py stocks/selection.npz --cores 20
+python add_backgrounds.py stocks/test.npz --cores 20
+python train.py --family J1 --rounds 5 --steps 200
+python evaluate.py
 
 # 1. The real stocks (≈ 1 h 30; size limited by RAM, see the lab notebook) — A DIFFERENT SEED PER STOCK
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom entrainement --histos 2000000 --fonds 200000 --seed 1 --coeurs 20
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom selection    --histos 20000   --fonds 20000  --seed 2 --coeurs 20
-python generer_stocks.py --bumpgen ../../Bump_Generation --nom test         --histos 50000   --fonds 50000  --seed 3 --coeurs 20
-python ajouter_fonds.py stocks/entrainement.npz --coeurs 20
-python ajouter_fonds.py stocks/selection.npz --coeurs 20
-python ajouter_fonds.py stocks/test.npz --coeurs 20
+python generate_stocks.py --bumpgen ../../Bump_Generation --name train     --histos 2000000 --backgrounds 200000 --seed 1 --cores 20
+python generate_stocks.py --bumpgen ../../Bump_Generation --name selection --histos 20000   --backgrounds 20000  --seed 2 --cores 20
+python generate_stocks.py --bumpgen ../../Bump_Generation --name test      --histos 50000   --backgrounds 50000  --seed 3 --cores 20
+python add_backgrounds.py stocks/train.npz --cores 20
+python add_backgrounds.py stocks/selection.npz --cores 20
+python add_backgrounds.py stocks/test.npz --cores 20
 
 # 2. One model per family (check, ≈ 20 min each): look in the CSV log for when the AUC plateaus
-python entrainer.py --famille J1 --population 1 --tours 20 --pas 1000
-python entrainer.py --famille J2 --population 1 --tours 20 --pas 1000
-python entrainer.py --famille J3 --population 1 --tours 20 --pas 1000 --refluctuer
+python train.py --family J1 --population 1 --rounds 20 --steps 1000
+python train.py --family J2 --population 1 --rounds 20 --steps 1000
+python train.py --family J3 --population 1 --rounds 20 --steps 1000 --fresh_noise
 
 # 3. The populations (≈ 7 h each for J1 and J2; J3 settings to be revised, see the lab notebook)
-python entrainer.py --famille J1 --population 16 --tours 40 --pas 1000
-python entrainer.py --famille J2 --population 16 --tours 40 --pas 1000
-python entrainer.py --famille J3 --population 16 --tours 40 --pas 1000 --refluctuer
+python train.py --family J1 --population 16 --rounds 40 --steps 1000
+python train.py --family J2 --population 16 --rounds 40 --steps 1000
+python train.py --family J3 --population 16 --rounds 40 --steps 1000 --fresh_noise
 
 # 4. Meta-judge + exam on the simulated test set (only once, at the end)
-python ancien_scan.py stocks/test.npz --n 5000 --coeurs 20   # the old scan from the first challenge, for comparison (≈ 10 min)
-python evaluer.py --jury lignees
+python old_scan.py stocks/test.npz --n 5000 --cores 20   # the old scan from the first challenge, for comparison (≈ 10 min)
+python evaluate.py --jury lineages
 
 # 5. Bonus: quick comparison with the 100 histos of the first challenge and the black box
-python comparer_vrais.py --training path/training.csv --black_box path/black_box.csv
+python compare_real.py --training path/training.csv --black_box path/black_box.csv
 ```
 
-Outputs: `modeles/` (networks + CSV logs of each round), `resultats/tableau.md` and
-`resultats/resultats.json` (all the numbers), `figures/` (the images for the presentation).
+Outputs: `models/` (networks + CSV logs of each round), `results/table.md` and
+`results/results.json` (all the numbers), `figures/` (the images for the presentation).
 
 ## Orders of magnitude
 
-Measured on the project's compute PC during the small-scale run of 3 December 2026 (specifications: "Hardware" section of `CAHIER_DE_LABO.md`).
+Measured on the project's compute PC during the small-scale run of 3 December 2026 (specifications: "Hardware" section of `LAB_NOTEBOOK.md`).
 
 | Step | Measurement | Consequence |
 | --- | --- | --- |
-| `generer_stocks.py` | ≈ 830 histos/s | 2 M histos in ≈ 40 min |
-| `entrainer.py` (192×16 network, batch 512) | ≈ 50 ms per step | 40,000 steps × 16 networks ≈ 7 h per family |
+| `generate_stocks.py` | ≈ 830 histos/s | 2 M histos in ≈ 40 min |
+| `train.py` (192×16 network, batch 512) | ≈ 50 ms per step | 40,000 steps × 16 networks ≈ 7 h per family |
 | RAM | ≈ 8 GB per million histos at peak (estimate) | 32 GB → 2 M histos at most |
 | Vectorized likelihood scan | reproduces `true_z` (mean deviation 0.005) | ≈ 1,000× faster than Bump_Generation's loop |
 
-## What we learned while building it (details in `../CAHIER_DE_LABO.md`)
+## What we learned while building it (details in `../LAB_NOTEBOOK.md`)
 
 - Bump_Generation backgrounds go up to 10⁶ events per bin: the slightest relative error in modelling
   the background becomes a fake bump. The classical scans (polynomial + edges, GP) top out around
