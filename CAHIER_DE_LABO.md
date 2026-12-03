@@ -63,6 +63,17 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ## Entrées
 
+### 2026-12-03 16:45 — Réseaux plus gros (5 à 10 M de paramètres) : écartés
+- **Statut :** écarté
+- **Résumé :** on s'est demandé si des réseaux 2 à 4 fois plus gros feraient mieux. On garde 2,4 M de paramètres au maximum.
+- **Pourquoi :** un réseau plus gros peut apprendre des choses plus fines, donc c'était une piste naturelle pour s'approcher de l'oracle.
+- **Origine :** question de Leandro ; arguments de Claude ; décision de Leandro de garder 2,4 M.
+- **Raisons de l'écarter :**
+  1. La limite vient des données, pas du réseau : l'oracle (vrai fond connu) plafonne à une AUC de 0,935, car certaines bosses sont noyées dans le bruit. Un histo fait au plus 128 nombres, et repérer un motif local sur un fond lisse est une tâche à la portée d'un réseau de 2,4 M.
+  2. Le temps d'entraînement grandit à peu près comme la taille : ≈ 14 h par population à 5 M, ≈ 28 h à 10 M, ce qui ne tient pas avant mercredi pour trois familles.
+  3. Un réseau plus gros apprend plus lentement et retient plus facilement par cœur : à nombre de pas égal, il peut finir moins bon.
+- **Alternative proposée et non retenue :** une vérification de J1 à 4,8 M de paramètres (272 canaux × 16 blocs, ≈ 40 min), pour comparer sa courbe à celle de 2,4 M. Leandro a préféré ne pas la faire.
+
 ### 2026-12-03 16:40 — Taille des réseaux de la population : 0,55 à 2,41 M de paramètres
 - **Statut :** retenu
 - **Résumé :** on fixe la gamme de tailles des réseaux tirés au hasard dans la population : de 0,55 à 2,41 millions de paramètres. Les tout petits réseaux sont retirés, les plus gros sont gardés.
