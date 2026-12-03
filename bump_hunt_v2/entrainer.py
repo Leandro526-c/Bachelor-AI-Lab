@@ -27,7 +27,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from commun import APPAREIL, auc, charger_stock, entrees, fond_polynome, scan_z, vers_tenseurs, z_max
+from commun import APPAREIL, auc, charger_stock, entrees, fond_polynome, scan_z, stock_sur_gpu, vers_tenseurs, z_max
 from modeles import FAMILLES, construire, nb_parametres
 
 AMP = APPAREIL.type == "cuda"
@@ -159,6 +159,8 @@ def main():
     p.add_argument("--n_selection", type=int, default=4000, help="histos de sélection utilisés pour noter")
     p.add_argument("--refluctuer", action="store_true", help="J3 : nouvelle fluctuation de Poisson à chaque lot")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--stock_cpu", action="store_true",
+                   help="garder le stock d'entraînement en RAM au lieu de le copier sur le GPU (plus lent)")
     p.add_argument("--sortie", default="modeles")
     args = p.parse_args()
 
@@ -176,6 +178,12 @@ def main():
     sel = charger_stock(args.selection, n_max=args.n_selection)
     M = len(tr["label"])
     print(f"Appareil : {APPAREIL} | entraînement : {M} histos | sélection : {len(sel['label'])} histos")
+    if not args.stock_cpu:
+        utiles = ["counts", "mask", "label"] + {"J1": ["true_z"], "J2": ["true_z", "gp_bkg"],
+                                                "J3": ["bkg", "poly_bkg"] + (["mu", "sig"] if args.refluctuer else [])}[args.famille]
+        tr = {k: tr[k] for k in utiles}                 # on oublie les colonnes inutiles (RAM)
+        tr = stock_sur_gpu(tr, utiles)
+    sur_gpu = isinstance(tr["counts"], torch.Tensor)
 
     P = args.population
     membres = []
@@ -203,9 +211,12 @@ def main():
     for tour in range(1, args.tours + 1):
         for k, mb in enumerate(membres):
             ts = time.time()
-            pertes = []
+            somme_pertes = torch.zeros((), device=APPAREIL)
             for _ in range(args.pas):
-                idx = np.sort(rng.integers(0, M, args.lot))
+                if sur_gpu:
+                    idx = torch.randint(0, M, (args.lot,), device=APPAREIL, generator=gen)
+                else:
+                    idx = np.sort(rng.integers(0, M, args.lot))
                 lot = preparer_lot(tr, idx, args.famille, args.refluctuer, gen)
                 l = perte(mb.modele, lot, args.famille)
                 mb.opt.zero_grad(set_to_none=True)
@@ -213,11 +224,11 @@ def main():
                 torch.nn.utils.clip_grad_norm_(mb.modele.parameters(), 1.0)
                 mb.opt.step()
                 mb.ema.update_parameters(mb.modele)
-                pertes.append(l.item())
+                somme_pertes += l.detach()                 # pas de .item() à chaque pas : le GPU n'attend pas le CPU
                 mb.pas += 1
             mb.score, mb.err = evaluer(mb.ema.module, sel, args.famille, n_max=args.n_selection)
             ecr.writerow([tour, k, mb.lignee, mb.reglages["largeur"], mb.reglages["profondeur"], f"{mb.lr:.2e}",
-                          f"{mb.wd:.2e}", f"{np.mean(pertes):.4f}", f"{mb.score:.4f}", f"{mb.err:.3f}",
+                          f"{mb.wd:.2e}", f"{somme_pertes.item() / args.pas:.4f}", f"{mb.score:.4f}", f"{mb.err:.3f}",
                           f"{time.time() - ts:.1f}"])
             journal.flush()
         classes = sorted(membres, key=lambda m: -m.score)

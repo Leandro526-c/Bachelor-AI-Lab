@@ -32,10 +32,37 @@ def vers_tenseurs(stock, idx, cles=("counts", "bkg", "true_z", "sig", "mask", "l
     out = {}
     for k in cles:
         if k in stock:
-            v = torch.from_numpy(np.ascontiguousarray(stock[k][idx]))
-            out[k] = v.to(appareil, non_blocking=True)
+            v = stock[k]
+            if isinstance(v, torch.Tensor):            # stock déjà sur le GPU : simple indexation, rien à copier
+                out[k] = v[idx]
+            else:
+                out[k] = torch.from_numpy(np.ascontiguousarray(v[idx])).to(appareil, non_blocking=True)
     out["mask"] = out["mask"].bool()
     return out
+
+
+def stock_sur_gpu(stock, cles):
+    """Copie une fois pour toutes les colonnes utiles du stock dans la mémoire du GPU (et libère la RAM).
+    Les lots sont ensuite tirés directement sur le GPU : plus d'attente du CPU entre deux pas.
+    Renvoie le stock modifié, ou le stock intact si la carte n'a pas assez de mémoire."""
+    if APPAREIL.type != "cuda":
+        return stock
+    gpu = {}
+    try:
+        for k in cles:
+            if k in stock:
+                v = torch.from_numpy(stock[k])
+                gpu[k] = (v.bool() if k == "mask" else v).to(APPAREIL)
+    except torch.OutOfMemoryError:
+        del gpu
+        torch.cuda.empty_cache()
+        print("  pas assez de mémoire GPU : le stock reste en RAM (plus lent, mais ça marche)")
+        return stock
+    stock = dict(stock)
+    stock.update(gpu)
+    go = sum(v.numel() * v.element_size() for v in gpu.values()) / 1e9
+    print(f"  stock d'entraînement copié sur le GPU : {', '.join(gpu)} ({go:.1f} Go)")
+    return stock
 
 
 # ----------------------------------------------------------------------------------------------
