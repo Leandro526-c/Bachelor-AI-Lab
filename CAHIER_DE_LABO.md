@@ -2,11 +2,30 @@
 
 Ce cahier garde la trace de **tout ce qui a été testé et décidé** dans ce projet, y compris les essais qui n'ont pas été retenus. Pour chaque chose, il dit **ce que c'est**, **pourquoi** on l'a faite, **qui** en a eu l'idée et **quelles autres options** on a écartées. Il sert à ce que toute personne ayant accès au dépôt puisse suivre le raisonnement, pas seulement le résultat.
 
+## Le projet en bref
+
+Dans un accélérateur de particules, on compte combien de collisions produisent des particules d'une certaine masse, et on obtient un histogramme (un « spectre de masse ») qui descend doucement : c'est le **fond**. Une nouvelle particule apparaîtrait comme une petite **bosse** au-dessus de ce fond. Le but de ce projet est de construire un détecteur, à base d'intelligence artificielle, qui repère ces bosses mieux que la méthode statistique classique, et qui dit à quel point chaque bosse est significative.
+
+Les spectres utilisés sont simulés par **Bump_Generation**, un générateur publié par Theresa Reisch, ce qui permet de connaître la bonne réponse pour chacun et de noter les détecteurs.
+
+## Petit lexique
+
+- **Histo** : un spectre de masse simulé (un histogramme de 30 à 99 colonnes, les « bins »).
+- **Fond** : la partie du spectre sans nouvelle particule, qui descend doucement.
+- **Significance Z** : à quel point une bosse est improbable si elle n'était qu'une fluctuation du hasard. Z = 5 est le seuil d'une découverte en physique des particules.
+- **true_z** : la significance calculée en connaissant le vrai fond. C'est la meilleure réponse possible, celle que les détecteurs essaient d'approcher.
+- **Scan de vraisemblance** : la méthode statistique classique pour calculer Z, bin par bin.
+- **Juge** : un détecteur. J1, J2 et J3 sont des réseaux de neurones ; S_poly et S_gp sont des méthodes classiques.
+- **Méta-juge** : un petit modèle qui combine l'avis de tous les juges.
+- **Oracle** : le scan fait avec le vrai fond, qu'on ne connaît jamais dans la réalité. Il sert de plafond.
+- **AUC** : une note entre 0,5 (au hasard) et 1 (parfait), qui mesure si un juge distingue bien les histos avec bosse de ceux sans bosse.
+- **Stocks** : les lots d'histos simulés. Entraînement : pour apprendre. Sélection : pour choisir les meilleurs réseaux. Test : pour l'examen final, utilisé une seule fois.
+
 ## Règles
 
 - **Une entrée par test**, expérience, analyse **ou décision**. **La plus récente en haut.**
 - Date et heure en **heure de Zurich** (Europe/Zurich).
-- Chaque entrée commence par un **résumé** en français simple, puis explique **pourquoi** on le fait.
+- Chaque entrée commence par un **résumé** en français simple, écrit pour quelqu'un qui n'a pas participé au projet et veut suivre rapidement ce qui a été fait. Il explique ensuite **pourquoi** on l'a fait.
 - **Chaque choix est justifié** : la raison, et son origine. Les origines possibles :
   - *demande de Leandro* ;
   - *indication du prof* (ou d'une autre personne : on dit qui) ;
@@ -22,7 +41,7 @@ Ce cahier garde la trace de **tout ce qui a été testé et décidé** dans ce p
 ```markdown
 ### AAAA-MM-JJ HH:MM — Titre court
 - **Statut :** retenu | abandonné | écarté | en cours | exploration
-- **Résumé :** ce qu'est cette entrée, en deux ou trois phrases compréhensibles sans connaître le projet.
+- **Résumé :** ce qu'est cette entrée, en deux ou trois phrases compréhensibles par quelqu'un qui n'a pas participé au projet.
 - **Pourquoi :** ce qui a amené à le faire, et ce qu'on cherche à savoir ou à obtenir.
 - **Origine :** demande de Leandro | indication du prof | proposition de Claude | imposé par… (+ contexte).
 - **Méthode et paramètres :** ce qui a été fait, avec les réglages ; pour chaque réglage important, pourquoi cette valeur.
@@ -91,7 +110,7 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ### 2026-12-03 14:40 — Taille des stocks : 2 M d'histos d'entraînement, 50 000 de test
 - **Statut :** retenu
-- **Résumé :** on fixe combien de spectres simulés on fabrique : 2 millions pour apprendre, 20 000 pour choisir les meilleurs réseaux, 50 000 pour l'examen final.
+- **Résumé :** on fixe combien de spectres simulés on fabrique : 2 millions pour que les réseaux apprennent, 20 000 pour choisir les meilleurs réseaux, 50 000 pour l'examen final.
 - **Pourquoi :** la génération s'est révélée bien plus rapide que prévu (≈ 830 histos/s, contre une estimation de ≈ 50 par cœur faite sur le petit serveur). On pouvait donc viser plus gros que le million prévu au départ, et il fallait savoir jusqu'où aller.
 - **Origine :** demande de Leandro (« combien on peut faire pour avoir les meilleurs résultats ? », puis « seulement 2 M ? ») ; calcul de Claude ; limite imposée par la RAM (32 Go).
 - **Raisonnement :**
@@ -173,7 +192,7 @@ Les durées de calcul de ce cahier ont été mesurées sur deux machines :
 
 ### 2026-12-03 13:20 — Scan de vraisemblance vectorisé contre true_z de Bump_Generation
 - **Statut :** retenu
-- **Résumé :** on réécrit le calcul de la significance Z de Bump_Generation pour qu'il traite des milliers d'histos d'un coup, et on vérifie qu'il donne les mêmes valeurs.
+- **Résumé :** on réécrit le calcul de la significance Z de Bump_Generation (la mesure « à quel point une bosse est improbable ») pour qu'il traite des milliers d'histos d'un coup, et on vérifie qu'il donne les mêmes valeurs.
 - **Pourquoi :** le calcul de `true_z` de Bump_Generation (workspace.py) est une boucle Python d'ajustements, beaucoup trop lente pour être appelée des milliers de fois pendant l'entraînement. Or J3 et les scans classiques ont besoin de ce calcul avec leur propre fond.
 - **Origine :** proposition de Claude.
 - **Méthode et paramètres :** exactement la même définition que Bump_Generation (gaussienne de 1 bin centrée sur chaque bin, normalisée à 1, μ̂ par vraisemblance de Poisson avec le fond fixé, q0 = 2[NLL(0) − NLL(μ̂)], Z = signe(μ̂)·√q0), pour que les Z des juges soient comparables à `true_z`. Résolution par la méthode de Newton (30 itérations), pour tous les bins de tous les histos en même temps, avec la borne physique fond + μ·signal > 0.
