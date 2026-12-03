@@ -1,11 +1,17 @@
 # Cahier de labo : stage CERN, Bump Hunt
 
-Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y compris les essais qui n'ont pas été retenus, avec les raisons, les méthodes et les résultats. Il sert à ce que toute personne ayant accès au dépôt puisse suivre l'historique scientifique complet.
+Ce cahier garde la trace de **tout ce qui a été testé et décidé** dans ce projet, y compris les essais qui n'ont pas été retenus. Pour chaque chose, il dit **pourquoi** on l'a faite, **qui** en a eu l'idée et **quelles autres options** on a écartées. Il sert à ce que toute personne ayant accès au dépôt puisse suivre le raisonnement, pas seulement le résultat.
 
 ## Règles
 
-- **Une entrée par test**, expérience ou analyse. **La plus récente en haut.**
+- **Une entrée par test**, expérience, analyse **ou décision**. **La plus récente en haut.**
 - Date et heure en **heure de Zurich** (Europe/Zurich).
+- **Chaque choix est justifié** : la raison, et son origine. Les origines possibles :
+  - *demande de Leandro* ;
+  - *indication du prof* (ou d'une autre personne : on dit qui) ;
+  - *proposition de Claude* (l'assistant IA qui aide à coder), acceptée par Leandro ou non ;
+  - *imposé par les données ou le matériel* (mesure, limite de RAM, etc.).
+- On note aussi les **alternatives écartées** et pourquoi.
 - Un test abandonné ou un résultat négatif est consigné comme les autres : c'est souvent là qu'on apprend le plus.
 - Les dépôts tiers (ex. `theresa-reisch/Bump_Generation`) sont **en lecture seule** : on les clone et on les lit, on ne les modifie jamais.
 
@@ -13,9 +19,11 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
 
 ```markdown
 ### AAAA-MM-JJ HH:MM — Titre court
-- **Statut :** retenu | abandonné | en cours | exploration
-- **Objectif :** ce qu'on cherche à savoir, et pourquoi.
-- **Méthode et paramètres :** ce qui a été fait, avec les réglages (seuils, lr, tailles…).
+- **Statut :** retenu | abandonné | écarté | en cours | exploration
+- **Pourquoi :** la question à laquelle on répond, et ce qui a amené à se la poser.
+- **Origine :** demande de Leandro | indication du prof | proposition de Claude | imposé par… (+ contexte).
+- **Méthode et paramètres :** ce qui a été fait, avec les réglages ; **pour chaque réglage important, pourquoi cette valeur**.
+- **Alternatives écartées :** ce qu'on aurait pu faire d'autre, et pourquoi on ne l'a pas fait.
 - **Données :** fichiers, nombre d'histogrammes, simulations.
 - **Résultats :** chiffres (précision, Z, temps de calcul…) avec leur incertitude.
 - **Conclusions :** ce qu'on en tire ; si abandonné, pourquoi.
@@ -26,11 +34,70 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
 
 ## Entrées
 
+### 2026-12-03 16:00 — Règle : justifier chaque choix dans ce cahier
+- **Statut :** retenu
+- **Pourquoi :** les premières entrées donnaient les méthodes et les chiffres, mais pas les raisons. En les relisant, on avait l'impression que tout était juste du premier coup, sans savoir d'où venait chaque idée.
+- **Origine :** demande de Leandro (règle pour tout le projet).
+- **Méthode :** ajout des champs « Pourquoi », « Origine » et « Alternatives écartées » au modèle d'entrée, et réécriture des entrées du 3 décembre avec ces informations. Ajout des décisions qui manquaient (conception du jury, taille des stocks, génération sur GPU écartée, élimination précoce écartée, stock sur GPU).
+
+### 2026-12-03 15:25 — Génération du vrai stock d'entraînement (2 M d'histos)
+- **Statut :** en cours (la compression du fichier final et les stocks de sélection et de test sont en train de tourner)
+- **Pourquoi :** l'essai en petit (entrée de 14:30) montrait que J1 apprenait encore après 1 000 pas. Pour aller plus loin, il faut beaucoup plus d'exemples différents, sinon le réseau finit par apprendre les histos par cœur.
+- **Origine :** taille proposée par Claude à partir des vitesses mesurées ; Leandro a demandé si on pouvait aller au-delà de 2 M, voir l'entrée de 14:40.
+- **Méthode et paramètres :** `generer_stocks.py --histos 2000000 --fonds 200000 --seed 1 --coeurs 20`.
+  - 200 000 formes de fond, chacune répétée 10 fois avec un bruit de Poisson et une bosse différents : autant de variété de fonds que possible pour la RAM disponible.
+  - 20 processus : un par cœur physique de l'i7.
+- **Résultats :**
+  - 199 676 fonds gardés sur 200 000. Bump_Generation en a jeté 324, tous exponentiels (« exponential too big: skipping ») : les paramètres tirés donnaient un débordement numérique. Cela fait 1,8 % d'exponentielles en moins, sans effet attendu sur l'entraînement.
+  - 1 996 760 histos générés en 38 min 21 s (≈ 870 histos/s), 0 histo raté.
+  - Quelques avertissements de scipy (« overflow encountered in scalar multiply ») pendant le calcul de `true_z` : sur des histos extrêmes, la recherche du minimum essaie un point démesuré puis repart. Aucun histo n'a été jeté à cause de ça.
+- **Prochaines étapes :** stocks de sélection (20 000) et de test (50 000), puis `ajouter_fonds.py` sur les trois.
+
+### 2026-12-03 15:00 — Génération des histos sur GPU : écartée
+- **Statut :** écarté
+- **Pourquoi :** pendant la génération, le GPU ne fait rien. On pourrait générer sur le GPU, ou faire travailler CPU et GPU en même temps.
+- **Origine :** question de Leandro ; analyse de Claude.
+- **Raisons de l'écarter :**
+  1. La génération est le code de Theresa (numpy, CPU) qu'on ne modifie pas. La passer sur GPU voudrait dire remplacer son calcul de `true_z` par le nôtre. Notre scan vectorisé le reproduit bien (entrée de 13:20), mais la cible des réseaux ne viendrait plus du générateur officiel, et on perdrait l'argument « mêmes données que la publication ».
+  2. Le gain serait petit : la génération et les fonds prennent ≈ 1 h 20 une seule fois, alors que l'entraînement prend plus de 20 h et tourne déjà sur le GPU.
+  3. Avec 32 Go de RAM, générer pendant un entraînement mettrait deux copies du stock en mémoire.
+- **Conséquence :** cette question a fait regarder de près la boucle d'entraînement, ce qui a mené à l'entrée suivante.
+
+### 2026-12-03 14:58 — Stock d'entraînement copié sur le GPU
+- **Statut :** en cours (le gain de vitesse reste à mesurer sur la 4090)
+- **Pourquoi :** en relisant `entrainer.py`, on a vu qu'à chaque pas le CPU allait chercher 512 histos dans la RAM, les envoyait au GPU, puis attendait la fin du calcul (`loss.item()`) avant de préparer le lot suivant. Le GPU restait donc en pause une partie du temps.
+- **Origine :** remarqué par Claude en répondant à la question de Leandro sur le parallélisme CPU/GPU.
+- **Méthode :**
+  - Au début de l'entraînement, seules les colonnes utiles à la famille sont copiées une fois dans la mémoire du GPU : J1 `counts, mask, label, true_z` ; J2 en plus `gp_bkg` ; J3 `bkg, poly_bkg` (et `mu, sig` avec `--refluctuer`). Cela fait ≈ 2 à 5 Go sur les 24 Go de la 4090.
+  - Les lots sont tirés directement sur le GPU (`torch.randint`).
+  - La perte est accumulée sur le GPU et lue une seule fois par tour, au lieu d'une fois par pas.
+  - Si la carte manque de mémoire, le code revient tout seul à l'ancienne méthode. `--stock_cpu` permet de la forcer.
+- **Alternatives écartées :** un `DataLoader` avec plusieurs processus. C'est plus compliqué sous Windows, et ça aurait gardé le stock en RAM, où la place est déjà serrée.
+- **Résultats :** vérifié sur quelques pas, sans GPU : J1 et J3 donnent les mêmes résultats qu'avant. Vitesse sur la 4090 à mesurer pendant la vérification J1 (référence : ≈ 10 s pour 200 pas avant le changement).
+
+### 2026-12-03 14:40 — Taille des stocks : 2 M d'histos d'entraînement, 50 000 de test
+- **Statut :** retenu
+- **Pourquoi :** la génération s'est révélée bien plus rapide que prévu (≈ 830 histos/s au lieu de ≈ 50 par cœur estimés sur le serveur). On pouvait donc viser plus gros que le 1 M prévu au départ.
+- **Origine :** demande de Leandro (« combien on peut faire pour avoir les meilleurs résultats ? », puis « seulement 2 M ? ») ; calcul de Claude ; limite imposée par la RAM du PC (32 Go).
+- **Raisonnement :**
+  - **RAM :** le stock est chargé entièrement en mémoire, à raison d'environ 8 Go par million d'histos au pic. C'est une estimation à partir de la taille des tableaux, pas une mesure. Avec 32 Go, 2 M est le maximum raisonnable ; 5 M aurait demandé 64 Go.
+  - **Exemples vus :** une population, c'est 40 000 pas × 512 histos ≈ 20 M d'exemples par réseau, soit environ 10 passages sur 2 M. Au-delà de 2 M, le gain serait faible.
+  - **Test à 50 000 :** l'incertitude sur l'AUC passe d'environ ±0,01 (2 000 histos) à environ ±0,004.
+- **Alternatives écartées :** 5 M d'histos (pas assez de RAM) ; 10 M (impossible en RAM, et la plupart des histos ne seraient jamais vus).
+- **Budget d'entraînement qui en découle :** une vérification par famille (20 tours × 1 000 pas), puis des populations de 16 réseaux × 40 tours × 1 000 pas, ≈ 7 h chacune (extrapolé de l'essai en petit).
+
 ### 2026-12-03 14:30 — Essai complet en petit sur le PC de Leandro (étape 0)
 - **Statut :** retenu (validation du pipeline ; chiffres pas encore définitifs)
-- **Objectif :** vérifier que toute la chaîne tourne sur Windows (Python 3.14, torch 2.15 + CUDA, RTX 4090, i7 20 cœurs) et mesurer les vitesses réelles pour planifier les nuits.
-- **Méthode et paramètres :** `generer_stocks.py` (seeds 1, 2, 3 ; 50 % avec bosse ; Z voulu 1 à 10 ; 11 familles de fond de Bump_Generation) ; `ajouter_fonds.py` (fond polynomial + GP) ; `entrainer.py --famille J1 --tours 5 --pas 200` (un seul réseau 192×16, lr 5e-4, wd 1e-4, lot 512) ; `evaluer.py` (méta-juge logistique sur J1 + S_poly + S_gp, ajusté sur la sélection).
-- **Données :** entraînement 20 010 histos, sélection 1 992, test 1 999 (fonds tirés séparément pour chaque stock).
+- **Pourquoi :** avant de lancer des nuits de calcul, vérifier que toute la chaîne marche sur Windows et mesurer les vraies vitesses. Les durées estimées venaient d'un petit serveur à 4 cœurs sans GPU.
+- **Origine :** proposition de Claude (étape 0 du README), lancée par Leandro.
+- **Méthode et paramètres :**
+  - `generer_stocks.py` avec des seeds 1, 2 et 3 : un seed différent par stock, pour que sélection et test ne partagent aucun fond avec l'entraînement.
+  - 50 % des histos avec bosse : Bump_Generation en met 100 % par défaut, ce qui empêcherait d'apprendre à dire « pas de bosse ».
+  - Z voulu entre 1 et 10 : réglage d'origine de Bump_Generation.
+  - `ajouter_fonds.py` : fond polynomial et GP.
+  - `entrainer.py --famille J1 --tours 5 --pas 200` : un seul réseau 192×16, la plus grande taille prévue, pour mesurer le pire cas de vitesse. lr 5e-4 et wd 1e-4 sont des valeurs classiques pour AdamW. Lots de 512.
+  - `evaluer.py` : méta-juge logistique sur J1, S_poly et S_gp, ajusté sur la sélection.
+- **Données :** entraînement 20 010 histos, sélection 1 992, test 1 999.
 - **Résultats (test) :**
 
 | Juge | AUC | Précision | Bosses trouvées | Fausses alarmes | Écart Z au pic |
@@ -42,48 +109,80 @@ Ce cahier garde la trace de **tout ce qui a été testé** dans ce projet, y com
 | moyenne des juges | 0,803 | 72,9 % | 59,1 % | 13,2 % | — |
 | oracle (vrai fond) | 0,935 | 87,3 % | 84,2 % | 9,6 % | 0 |
 
-  - Vitesses : génération ≈ 830 histos/s (20 cœurs) ; entraînement J1 ≈ 10 s par tour de 200 pas (≈ 50 ms par pas, lot 512) ; 5 tours en 0,8 min ; inférence J1 0,02 ms/histo.
+  - Vitesses : génération ≈ 830 histos/s (20 cœurs) ; GP 20 000 histos en 24 s ; entraînement J1 ≈ 10 s par tour de 200 pas (≈ 50 ms par pas, lot 512) ; inférence J1 0,02 ms/histo.
   - Courbe d'apprentissage J1 (AUC sélection par tour) : 0,759 → 0,797 → 0,816 → 0,824 → 0,827, perte 6,8 → 2,1 : **pas encore convergé**.
   - Bonne position du pic : J1 95 %, S_poly 59 %, S_gp 75 %, oracle 97 %.
   - Méta-juge : poids dominant sur J1:Zmax (1,88), puis S_poly:Zmax (0,46) et S_gp:Zmax (0,36).
-- **Conclusions :** la chaîne marche de bout en bout sur le PC. Avec seulement 1 000 pas et 20 000 histos, le réseau bat déjà nettement les scans classiques (AUC 0,82 contre 0,67) et le méta-juge gagne encore 0,02 en combinant les juges. Il reste 0,10 d'AUC avant l'oracle : c'est la marge à aller chercher avec plus de données et un entraînement plus long. S_gp est ici plus faible (0,585) que sur le petit essai du serveur (0,67) : à surveiller sur des stocks plus gros. Les 1 999 histos de test donnent une incertitude d'environ ±0,01 sur l'AUC.
-- **Prochaines étapes :** générer les vrais stocks (1 M d'histos ≈ 20 min à cette vitesse), puis entraîner un modèle seul par famille, puis les populations.
+- **Conclusions :** la chaîne marche de bout en bout sur le PC. Avec seulement 1 000 pas et 20 000 histos, le réseau bat déjà nettement les scans classiques (AUC 0,82 contre 0,67), et le méta-juge gagne encore 0,02 en combinant les juges. Il reste 0,10 d'AUC avant l'oracle : c'est la marge à aller chercher avec plus de données et un entraînement plus long. S_gp est ici plus faible (0,585) que sur le petit essai du serveur (0,67) : à surveiller sur des stocks plus gros. Les 1 999 histos de test donnent une incertitude d'environ ±0,01 sur l'AUC.
+- **Prochaines étapes :** stocks plus gros (entrée de 14:40).
+
+### 2026-12-03 14:00 — Élimination précoce des mauvais réseaux : écartée
+- **Statut :** écarté
+- **Pourquoi :** dans une population, un réseau parti avec de mauvais réglages (taux d'apprentissage trop grand, etc.) consomme du temps de calcul pour rien.
+- **Origine :** question de Leandro ; Claude a proposé une option `--elimination` (« successive halving » : on coupe la moitié la moins bonne à intervalles réguliers).
+- **Décision :** Leandro a préféré garder le fonctionnement actuel.
+- **Raison :** la population évolutive (PBT) traite déjà le problème. À chaque tour, le quart le moins bon est remplacé par une copie légèrement modifiée d'un réseau du quart le meilleur. Un mauvais départ ne survit donc pas plus d'un tour, et le temps n'est pas vraiment perdu.
 
 ### 2026-12-03 13:50 — Premiers entraînements minuscules (vérification du code)
 - **Statut :** exploration (arrêté à la demande de Leandro : les vrais entraînements se feront sur son PC)
-- **Objectif :** vérifier que J1, J2, J3, la population évolutive, l'évaluation et le méta-juge tournent de bout en bout. Ce ne sont **pas** des résultats scientifiques.
-- **Méthode et paramètres :** CPU 4 cœurs, sans GPU. Réseaux 64 canaux × 8 blocs (0,14 M paramètres), lots de 128, lr 5e-4, EMA 0,999. J1 et J2 : 4 tours × 200 pas. J3 : 3 pas seulement (test du code). Population : 4 réseaux × 3 tours × 15 pas, pour vérifier copies, perturbations et lignées.
+- **Pourquoi :** vérifier que J1, J2, J3, la population évolutive, l'évaluation et le méta-juge tournent de bout en bout avant de donner le code à Leandro. Ce ne sont **pas** des résultats scientifiques.
+- **Origine :** vérification faite par Claude en écrivant le code, sur un petit serveur sans GPU. Leandro a demandé de ne pas aller plus loin : « ne gaspille pas de ressources à entraîner les IA, c'est moi qui vais faire ça ».
+- **Méthode et paramètres :** CPU 4 cœurs, sans GPU. Réseaux 64 canaux × 8 blocs (0,14 M paramètres), la taille la plus petite qui garde la même architecture. Lots de 128, lr 5e-4, EMA 0,999. J1 et J2 : 4 tours × 200 pas. J3 : 3 pas seulement (test du code). Population : 4 réseaux × 3 tours × 15 pas, pour vérifier copies, perturbations et lignées.
 - **Données :** stock d'entraînement Bump_Generation de 30 030 histos (3 000 fonds, seed 1), sélection 1 507 (seed 2), test 1 507 (seed 3), 50 % avec bosse, Z voulu entre 1 et 10.
 - **Résultats :** AUC (bosse ou pas, score = Z max prédit) sur 800 histos de sélection après 800 pas : **J1 0,80**, **J2 0,77**, contre ≈ 0,92 pour l'oracle (scan avec le vrai fond). La population évolutive fonctionne (le quart le moins bon copie bien le meilleur, lr et weight decay perturbés). Sur 300 histos de test : méta-juge AUC 0,81. Comparaison rapide avec les 100 histos du premier challenge et la boîte noire : le script tourne, mais les scores n'ont aucun sens avec des modèles aussi peu entraînés.
 - **Conclusions :** le pipeline est complet. Même minuscule et entraîné 2 minutes, J1 dépasse déjà les scans classiques (≈ 0,67).
-- **Prochaines étapes :** stocks de 1 M d'histos et populations de 16 réseaux par famille sur la 4090 (voir `bump_hunt_v2/README.md`).
+- **Prochaines étapes :** vrais stocks et populations sur la 4090 (voir `bump_hunt_v2/README.md`).
 
 ### 2026-12-03 13:30 — Abandon du calage sur les données du premier challenge
 - **Statut :** abandonné
-- **Objectif :** rendre les simulations semblables aux 100 histos du premier challenge (plages, 3 familles de fond, test de réalisme par classifieur).
-- **Conclusions :** abandonné sur indication du prof : Bump_Generation est la nouvelle publication et corrige les erreurs du premier challenge. Les données de référence sont donc celles de Bump_Generation, avec ses réglages d'origine (sauf 50 % d'histos avec bosse). Les 100 histos ne servent plus qu'à une comparaison rapide (`comparer_vrais.py`).
+- **Pourquoi :** le plan de départ était de rendre les simulations semblables aux 100 histos du premier challenge (mêmes plages, 3 familles de fond tirées de ces données, test de réalisme par un classifieur), pour que les réseaux marchent bien sur ces 100 histos.
+- **Origine de l'abandon :** indication du prof, rapportée par Leandro : Bump_Generation est la nouvelle publication et corrige les erreurs du premier challenge. Les 100 histos passent au second plan.
+- **Conséquences :** les données de référence sont celles de Bump_Generation, avec ses réglages d'origine, sauf 50 % d'histos avec bosse (voir l'entrée de 14:30 pour la raison). Le juge de référence devient `true_z`, le scan calculé avec le vrai fond. Les 100 histos ne servent plus qu'à une comparaison rapide (`comparer_vrais.py`).
 
 ### 2026-12-03 13:25 — Fonds « classiques » sur les données de Bump_Generation
 - **Statut :** retenu (comme juges de référence S_poly et S_gp, et comme entrées de J2 et J3)
-- **Objectif :** savoir ce que vaut un scan de vraisemblance quand on doit **estimer** le fond à partir des comptages, comparé à l'oracle qui connaît le vrai fond.
-- **Méthode et paramètres :** régression de Poisson log-polynomiale (IRLS vectorisé) de degré 5, 8, 10, 12 et 15. Puis polynôme de Legendre de degré 4, 6 ou 8, plus les termes log(1 + ε − u) (chute en bout de spectre) et log(u + 1/L), avec ε ∈ {0,25 ; 1 ; 4 ; 16 ; 10⁶} bins, en gardant le meilleur ε par histo. Processus gaussien (scikit-learn, RBF, longueur ≥ 0,05 ou 0,1 × la plage, tendance de degré 3, bruit = 1/n). Ensuite scan Z à chaque bin avec ce fond, et score = Z max.
-- **Données :** 400 à 1 100 histos du stock d'entraînement (tirés au hasard), 200 pour le GP.
-- **Résultats (AUC) :** polynôme seul : 0,62 (degré 5) → 0,57 (degré 15). Plus le degré monte, moins il y a de mauvais pulls (|pull| > 3 sur 13,6 % → 3 % des bins sans bosse), mais le polynôme avale les bosses. Polynôme + bords, degré 6 : **0,66** (2,4 % de bins avec |pull| > 3). GP : **0,67** (1,1 %), environ 25 ms par histo. Oracle : 0,91 à 0,94. Par forme de fond : les pires sont linear, ln_negative et one_over_x (20 à 25 % de mauvais pulls avec un polynôme de degré 8), qui plongent vers 0 en bout de spectre.
+- **Pourquoi :** dans la vraie vie, on ne connaît pas le fond : il faut l'estimer à partir des comptages. Avant d'entraîner des réseaux, il fallait savoir ce que vaut la méthode classique, et donc quelle marge il reste à gagner.
+- **Origine :** proposition de Claude. Le GP vient d'une piste donnée par le prof à Leandro (« une méthode de Gauss » : les processus gaussiens sont utilisés pour estimer les fonds dans les recherches de résonances au LHC).
+- **Méthode et paramètres :**
+  - Régression de Poisson log-polynomiale (IRLS vectorisé) de degré 5, 8, 10, 12 et 15 : c'est la méthode la plus simple, à tester en premier.
+  - Polynôme de Legendre de degré 4, 6 ou 8, plus les termes log(1 + ε − u) et log(u + 1/L), avec ε ∈ {0,25 ; 1 ; 4 ; 16 ; 10⁶} bins, en gardant le meilleur ε par histo. Ces deux termes ont été ajoutés parce que le polynôme seul ratait les fonds qui plongent vers 0 en bout de spectre. Ils imitent la forme de la fonction « dijet » utilisée par ATLAS et CMS.
+  - Processus gaussien (scikit-learn, noyau RBF, tendance de degré 3, bruit = 1/n). La longueur de corrélation est d'au moins 0,05 × la plage : en dessous, le GP est assez souple pour « avaler » une bosse d'un bin.
+  - Ensuite, scan Z à chaque bin avec ce fond, et score = Z max.
+- **Données :** 400 à 1 100 histos du stock d'entraînement (tirés au hasard, parce que les histos sont rangés par famille de fond), 200 pour le GP.
+- **Résultats (AUC) :** polynôme seul : 0,62 (degré 5) → 0,57 (degré 15). Plus le degré monte, moins il y a de mauvais pulls (|pull| > 3 sur 13,6 % → 3 % des bins sans bosse), mais le polynôme avale les bosses. Polynôme + bords, degré 6 : **0,66** (2,4 % de bins avec |pull| > 3). GP : **0,67** (1,1 %), environ 25 ms par histo. Oracle : 0,91 à 0,94. Par forme de fond, les pires sont linear, ln_negative et one_over_x (20 à 25 % de mauvais pulls avec un polynôme de degré 8), qui plongent vers 0 en bout de spectre.
 - **Conclusions :** avec jusqu'à 10⁶ événements par bin, une erreur relative de 0,1 % sur le fond suffit à créer une fausse bosse. Les fonds classiques plafonnent vers 0,67 alors que l'oracle est à ≈ 0,93 : c'est la marge que les réseaux doivent combler. Polynôme seul abandonné ; polynôme + bords (degré 6) et GP (longueur ≥ 0,05) retenus.
-- **Prochaines étapes :** comparer avec les réseaux sur les mêmes lots.
 
 ### 2026-12-03 13:20 — Scan de vraisemblance vectorisé contre true_z de Bump_Generation
 - **Statut :** retenu
-- **Objectif :** réécrire le calcul de `true_z` (workspace.py de Bump_Generation, une boucle Python d'ajustements) en PyTorch, pour tous les bins de tous les histos d'un coup. Il sert à J3 et aux scans classiques.
-- **Méthode et paramètres :** même définition (gaussienne de 1 bin centrée sur chaque bin, normalisée à 1, μ̂ par vraisemblance de Poisson avec le fond fixé, q0 = 2[NLL(0) − NLL(μ̂)], Z = signe(μ̂)·√q0), Newton à 30 itérations avec la borne physique fond + μ·signal > 0.
+- **Pourquoi :** le calcul de `true_z` de Bump_Generation (workspace.py) est une boucle Python d'ajustements, beaucoup trop lente pour être appelée des milliers de fois pendant l'entraînement. Or J3 et les scans classiques ont besoin de ce calcul avec leur propre fond.
+- **Origine :** proposition de Claude.
+- **Méthode et paramètres :** exactement la même définition que Bump_Generation (gaussienne de 1 bin centrée sur chaque bin, normalisée à 1, μ̂ par vraisemblance de Poisson avec le fond fixé, q0 = 2[NLL(0) − NLL(μ̂)], Z = signe(μ̂)·√q0), pour que les Z des juges soient comparables à `true_z`. Résolution par la méthode de Newton (30 itérations), pour tous les bins de tous les histos en même temps, avec la borne physique fond + μ·signal > 0.
 - **Données :** 1 000 histos, avec le vrai fond.
 - **Résultats :** écart à `true_z` : moyenne 0,005, 99e centile 0,11. Écart maximal 1,8, uniquement pour des déficits (Z < 0) dans des bins presque vides : l'ajusteur de Bump_Generation laisse fond + μ·signal devenir négatif (coupé à 10⁻¹²), ce qui donne un |Z| plus grand que la borne physique. Sans effet sur les bosses. Vitesse : 30 s pour 1 000 histos sur CPU, beaucoup plus rapide sur GPU.
 - **Conclusions :** le scan vectorisé reproduit `true_z` pour les bosses.
 
 ### 2026-12-03 13:15 — Génération des stocks avec Bump_Generation (sans le modifier)
 - **Statut :** retenu
-- **Objectif :** fabriquer des lots d'entraînement, de sélection et de test indépendants.
-- **Méthode et paramètres :** `generer_stocks.py` écrit une copie de `config.yaml` (seeds différents aux deux étapes pour chaque lot, `percent_with_signal` = 0,5, le reste d'origine) et lance `sample_functions.py` puis `generate.py` du dépôt cloné. Le dépôt de Theresa n'est pas modifié (`git status` vide après coup).
-- **Résultats :** ≈ 50 histos/s par cœur pour l'étape 2 (135 histos/s sur 4 cœurs, 97 histos/s sur 2 cœurs). Fond GP : ≈ 25 ms par histo et par cœur, mais **30 fois plus lent** au début, parce que chaque processus lançait plusieurs threads de calcul. Corrigé en imposant 1 thread par processus.
-- **Conclusions :** 1 M d'histos est faisable en moins d'une heure sur 20 cœurs (extrapolation, à vérifier).
+- **Pourquoi :** il faut trois lots indépendants. L'entraînement sert à apprendre. La sélection sert à choisir les meilleurs réseaux et à ajuster le méta-juge. Le test sert à l'examen final, une seule fois, pour que le chiffre annoncé ne soit pas biaisé par nos choix.
+- **Origine :** proposition de Claude ; contrainte de Leandro : ne rien modifier dans le dépôt de Theresa.
+- **Méthode et paramètres :** `generer_stocks.py` écrit une copie de `config.yaml` dans notre dossier (seeds différents aux deux étapes pour chaque lot, `percent_with_signal` = 0,5, le reste d'origine), puis lance `sample_functions.py` et `generate.py` du dépôt cloné. Le dépôt de Theresa n'est jamais modifié (`git status` vide après coup). Les histos sont complétés par des zéros jusqu'à 128 bins, avec un masque, pour pouvoir les mettre dans des lots de taille fixe (Bump_Generation fait entre 30 et 99 bins).
+- **Alternatives écartées :** réécrire notre propre générateur (risque de s'éloigner de la publication) ; modifier le dépôt de Theresa (interdit).
+- **Résultats :** ≈ 50 histos/s par cœur pour l'étape 2 sur le serveur (135 histos/s sur 4 cœurs). Fond GP : ≈ 25 ms par histo et par cœur, mais **30 fois plus lent** au début, parce que chaque processus lançait plusieurs threads de calcul qui se gênaient. Corrigé en imposant 1 thread par processus.
 
+### 2026-12-03 12:30 — Conception du système : un jury d'IA (heure approximative)
+- **Statut :** retenu
+- **Pourquoi :** construire un détecteur de bosses nettement meilleur que le scan de vraisemblance classique, sur les données de Bump_Generation, d'ici le mercredi 9 décembre, et avec une méthode qui marque les esprits en présentation.
+- **Origine de chaque élément :**
+  - **Plusieurs IA entraînées différemment, on garde les meilleures et on recommence** : piste donnée à Leandro. Elle a été traduite en *Population Based Training* (PBT) : 16 réseaux par famille, avec des tailles, taux d'apprentissage et régularisations différents. À chaque tour, les moins bons copient les meilleurs avec de petites variations.
+  - **Plus de modèles, plus gros, plus longtemps** : demande de Leandro, qui dispose d'une RTX 4090 et d'un i7 à 20 cœurs. Taille maximale retenue ≈ 2,4 M de paramètres (192 canaux × 16 blocs). Au-delà, sur des histos de 128 bins au plus, le risque d'apprendre par cœur augmente plus vite que le gain.
+  - **Processus gaussien** : piste du prof (« une méthode de Gauss »). Le GP sert deux fois : comme juge classique (S_gp) et comme entrée du réseau J2.
+  - **Garder plusieurs IA comme juges, de méthodes différentes** : idée de Leandro. Des juges qui font des erreurs différentes se corrigent mutuellement, c'est le principe des ensembles.
+  - **Un méta-juge qui combine les juges** : proposition de Claude, à la question de Leandro « le méta-juge c'est aussi une IA ? ». C'est une régression logistique d'une vingtaine de poids, volontairement petite : elle est ajustée sur la sélection (20 000 histos), et un gros modèle y apprendrait par cœur. Ses poids se lisent directement (« combien on fait confiance à chaque juge »).
+- **Les juges retenus et pourquoi :**
+  - **J1** (comptages → Z par bin) : l'approche de BumpNet, l'article d'où vient Bump_Generation. C'est la référence « réseau ».
+  - **J2** (comptages + écarts au fond GP → Z) : on donne au réseau l'avis du GP, qu'il peut corriger.
+  - **J3** (apprend le fond, puis scan de vraisemblance) : le Z final est calculé avec la vraie formule statistique, donc il est plus facile à interpréter pour un physicien.
+  - **S_poly, S_gp** (scans classiques, sans apprentissage) : servent de point de comparaison et de juges supplémentaires.
+- **Choix d'architecture :** réseau à convolutions 1D, parce qu'un spectre de masse est une suite de bins sur un seul axe, et qu'une bosse est un motif local que les convolutions détectent bien, où qu'il se trouve. Les convolutions sont « dilatées » (trous de plus en plus grands) pour que chaque bin voie aussi la forme du fond sur tout l'histo. Elles sont complétées par plusieurs tailles de filtre à l'entrée (3, 5, 9, 15 bins).
+- **Alternatives écartées (faute de temps avant mercredi) :** un transformer (J4) ; la génération des histos sur GPU ; le calage sur les données du premier challenge (voir 13:30).
+- **Données d'évaluation :** séparation stricte entraînement / sélection / test (voir 13:15). La référence est `true_z`, le scan avec le **vrai** fond : d'après le lemme de Neyman–Pearson, c'est le meilleur test possible quand on connaît le fond, donc une limite théorique.
