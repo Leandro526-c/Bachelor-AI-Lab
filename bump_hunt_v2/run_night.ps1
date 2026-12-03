@@ -2,7 +2,7 @@
 #   1. waits until the J1 population has finished (it writes its summary file at the very end);
 #   2. renames the files made before the English translation (migrate_to_english.py);
 #   3. old scan of the first challenge on 5,000 test histos (CPU only, ~10 min);
-#   4. J2 population (~7 h), then J3 population (~13 h, fewer selection histos per score, see LAB_NOTEBOOK.md).
+#   4. J2 population (~8 h), then J3 population (~13 h, fewer selection histos per score, see LAB_NOTEBOOK.md).
 # Each step writes its output to logs\. If one step fails, the next ones still run.
 #
 # Start it from bump_hunt_v2, in a PowerShell window that stays open:

@@ -76,7 +76,7 @@ The run times in this notebook were measured on two machines:
   - Keeping 4,000 selection histos for J3 (~16 h: the PC would be busy until Saturday morning).
   - Fewer steps or fewer networks for J3: it was still improving at the end of its check, so it needs the steps more than the other families; fewer networks would make the population search poorer.
   - Running J2 and J3 at the same time on the graphics card: each would go about half as fast, with no time saved.
-- **Expected timeline:** J1 ends ≈ 2:15, J2 ≈ 9:30 on Friday, J3 ≈ 22:30 on Friday.
+- **Expected timeline:** J1 ends ≈ 2:15; J2 ≈ 10:30 on Friday (its check was slightly slower per step than J1's); J3 ≈ 23:30 on Friday.
 
 ### 2026-12-03 21:25 — Stocks published as a GitHub Release (stocks-v1)
 - **Status:** kept
