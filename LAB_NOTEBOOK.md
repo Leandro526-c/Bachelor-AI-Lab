@@ -72,7 +72,7 @@ The run times in this notebook were measured on two machines:
 - **Method and parameters:**
   - Same multi-scale convolutional input as the other networks (each bin first sees its neighbours, kernels 3/5/9/15), then 2 to 4 transformer layers (8 attention heads, feed-forward 4 × width, pre-normalization, GELU), then the same two outputs (Z per bin and a global "bump or not" score).
   - Position given twice: the bin index (learned) and its fraction of the histo (histos have 30 to 99 bins). Padding bins are hidden from the attention.
-  - **2 to 4 layers, widths 128/160/192: 0.43 to 1.85 M parameters.** A transformer layer has about 6 times more parameters than a convolution block of the same width, so 8 to 16 layers would have exceeded the 2.4 M maximum kept for the other families (entry of 16:45, 3 December).
+  - **2 to 4 layers, widths 128/160/192: 0.43 to 1.85 M parameters.** A transformer layer has about 3 times more parameters than a convolution block of the same width (≈ 12 × width² against ≈ 4 × width²), so 8 to 16 layers would have exceeded the 2.4 M maximum kept for the other families (entry of 16:45, 3 December).
   - **GP inputs (like J2), not raw counts (like J1):** J2 was the strongest judge (0.888), so the GP inputs clearly help; giving J4 the same inputs isolates the effect of the architecture.
   - Same training as the others: J4 check (1 network, 20 rounds × 1,000 steps), then a population of 16 networks × 40 rounds × 1,000 steps. `run_j4.ps1` starts both automatically after the J3 population.
 - **Rejected alternatives:**
