@@ -143,6 +143,30 @@ class Member:
         self.lineage = other.lineage
         self.set_opt()
 
+    def state(self):
+        return dict(settings=self.settings, lr=self.lr, wd=self.wd, lineage=self.lineage, score=self.score,
+                    err=self.err, steps=self.steps, model=self.model.state_dict(), ema=self.ema.state_dict(),
+                    opt=self.opt.state_dict())
+
+    @classmethod
+    def from_state(cls, st):
+        mb = cls(st["settings"], st["lr"], st["wd"], 0)
+        mb.model.load_state_dict(st["model"])
+        mb.ema.load_state_dict(st["ema"])
+        mb.opt.load_state_dict(st["opt"])
+        mb.lineage, mb.score, mb.err, mb.steps = st["lineage"], st["score"], st["err"], st["steps"]
+        mb.set_opt()
+        return mb
+
+
+def save_population(path, members, rnd, best_overall, rng, gen):
+    """Whole population after each round (weights, EMA, optimizers, random generators), so that --resume can
+    continue after a crash or a restart. Written to a temporary file first: a crash while saving keeps the old one."""
+    tmp = path.with_suffix(".tmp")
+    torch.save(dict(round=rnd, best_overall=best_overall, members=[m.state() for m in members],
+                    rng=rng.bit_generator.state, gen=gen.get_state()), tmp)
+    tmp.replace(path)
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -162,6 +186,11 @@ def main():
     p.add_argument("--stock_on_cpu", action="store_true",
                    help="keep the training stock in RAM instead of copying it to the GPU (slower)")
     p.add_argument("--out", default="models")
+    p.add_argument("--resume", action="store_true",
+                   help="continue the population from its last finished round (file <family>_pop<P>_state.pt)")
+    p.add_argument("--init", default=None,
+                   help="start every network of the population from this saved model (e.g. models/J3_best.pt), "
+                        "with varied learning rates; --rounds then counts the extra rounds")
     args = p.parse_args()
 
     rng = np.random.default_rng(args.seed)
@@ -186,8 +215,38 @@ def main():
     on_gpu = isinstance(tr["counts"], torch.Tensor)
 
     P = args.population
+    folder = Path(args.out)
+    folder.mkdir(exist_ok=True)
+    name = f"{args.family}_pop{P}"
+    state_path = folder / f"{name}_state.pt"
+    first_round, best_overall = 1, -1.0
     members = []
-    for k in range(P):
+    if args.resume:
+        if not state_path.exists():
+            raise SystemExit(f"--resume: {state_path} not found (it is written after each finished round).")
+        saved = torch.load(state_path, map_location=DEVICE, weights_only=False)
+        members = [Member.from_state(m) for m in saved["members"]]
+        if len(members) != P:
+            raise SystemExit(f"--resume: the saved population has {len(members)} networks, not {P}.")
+        rng.bit_generator.state = saved["rng"]
+        gen.set_state(saved["gen"])
+        first_round, best_overall = saved["round"] + 1, saved["best_overall"]
+        print(f"Resuming {name} after round {saved['round']} (best selection AUC so far {best_overall:.4f})")
+    elif args.init:
+        ck = torch.load(args.init, map_location=DEVICE, weights_only=False)
+        if ck["settings"]["family"] != args.family:
+            raise SystemExit(f"--init: {args.init} is a {ck['settings']['family']} model, not {args.family}.")
+        for k in range(P):
+            factor = 1.0 if k == 0 else float(2 ** rng.uniform(-1, 1))      # network 0 keeps the saved lr
+            mb = Member(dict(ck["settings"]), ck.get("lr", 5e-4) * factor, ck.get("wd", 1e-4), k)
+            mb.model.load_state_dict(ck["state"])
+            mb.ema.module.load_state_dict(ck["state"])
+            mb.ema.n = 10 ** 6                                                # EMA already warmed up
+            mb.lineage = ck.get("lineage", "init")
+            members.append(mb)
+        best_overall = float(ck.get("selection_auc", -1.0))
+        print(f"Starting from {args.init} (selection AUC {best_overall:.4f}), learning rates varied around {ck.get('lr', 5e-4):.1e}")
+    for k in range(P if not members else 0):
         st = dict(family=args.family, width=int(rng.choice(args.widths)),
                   depth=int(rng.choice(args.depths)), dropout=float(rng.choice([0.0, 0.05, 0.1])))
         if P == 1:
@@ -199,16 +258,22 @@ def main():
         print(f"  network {k:2d}: {mb.settings['width']}x{mb.settings['depth']}, "
               f"{n_parameters(mb.model) / 1e6:.2f} M parameters, lr {mb.lr:.1e}")
 
-    folder = Path(args.out)
-    folder.mkdir(exist_ok=True)
-    name = f"{args.family}_pop{P}"
-    log = open(folder / f"{name}_log.csv", "w", newline="")
+    log_path = folder / f"{name}_log.csv"
+    continuing = (args.resume or args.init) and log_path.exists()
+    log = open(log_path, "a" if continuing else "w", newline="")       # resume / init: keep the previous rounds
     wr = csv.writer(log)
-    wr.writerow(["round", "network", "lineage", "width", "depth", "lr", "wd", "loss", "selection_auc", "z_err_at_peak", "seconds"])
-    best_overall = -1.0
+    if not continuing:
+        wr.writerow(["round", "network", "lineage", "width", "depth", "lr", "wd", "loss", "selection_auc", "z_err_at_peak", "seconds"])
+    if args.init:
+        try:                                                              # number the new rounds after the old ones
+            with open(log_path) as f:
+                first_round = 1 + max(int(r[0]) for r in csv.reader(f) if r and r[0].isdigit())
+        except (OSError, ValueError):
+            pass
+        args.rounds += first_round - 1
     t0 = time.time()
 
-    for rnd in range(1, args.rounds + 1):
+    for rnd in range(first_round, args.rounds + 1):
         for k, mb in enumerate(members):
             ts = time.time()
             loss_sum = torch.zeros((), device=DEVICE)
@@ -234,9 +299,10 @@ def main():
         ranked = sorted(members, key=lambda m: -m.score)
         top = ranked[0]
         dt = time.time() - t0
+        done = rnd - first_round + 1
         print(f"round {rnd:3d}/{args.rounds} | best AUC {top.score:.4f} (Z err at peak {top.err:.2f}, "
               f"{top.settings['width']}x{top.settings['depth']}) | median "
-              f"{np.median([m.score for m in members]):.4f} | {dt / 60:.1f} min, ~{dt / rnd * (args.rounds - rnd) / 60:.0f} min left",
+              f"{np.median([m.score for m in members]):.4f} | {dt / 60:.1f} min, ~{dt / done * (args.rounds - rnd) / 60:.0f} min left",
               flush=True)
         if top.score > best_overall:
             best_overall = top.score
@@ -247,6 +313,8 @@ def main():
             q = max(1, P // 4)
             for loser in ranked[-q:]:
                 loser.copy_from(ranked[int(rng.integers(0, q))], rng)
+        if P > 1:
+            save_population(state_path, members, rnd, best_overall, rng, gen)
     # At the end, also keep the best network of each lineage (for a varied jury)
     lineages = {}
     for mb in sorted(members, key=lambda m: -m.score):

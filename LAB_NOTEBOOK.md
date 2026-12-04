@@ -64,6 +64,22 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 11:15 — J3 population interrupted by a Windows Update restart; resuming added
+- **Status:** kept
+- **Summary:** at 10:48 Windows restarted the PC by itself to install an update, in the middle of the J3 population (round 14 of 40). The best J3 network so far was saved (selection AUC 0.860 at round 13), but the rest of the population was lost, because `train.py` could not resume a population. It can now: the whole population is saved after every round. J3 is restarted from its best network instead of from scratch.
+- **Why:** starting J3 over would cost 13 rounds × ≈ 21 min ≈ 4 h 30 of computation already done.
+- **Origin:** imposed by the restart; diagnosis and fix proposed by Claude.
+- **Diagnosis:** the Windows System log (event 1074 at 10:48:09) shows the restart was launched by `MoUsoCoreWorker.exe`, the Windows Update service, for a "planned service pack". It was not a crash caused by the load (that would be event 41, "Kernel-Power"). Fix on the PC: pause Windows updates until the end of the training runs.
+- **Method:**
+  - `train.py` now writes `<family>_pop<P>_state.pt` after each round: every network's weights, EMA, optimizer, learning rate and score, plus the state of the random generators. It is written to a temporary file first, so a crash during the save keeps the previous version. `--resume` continues from it.
+  - For the lost J3 population (no state file existed yet), `--init models/J3_best.pt` starts 16 copies of the best network, the first with its own learning rate, the others with learning rates spread between ½ and 2 times it. The log continues at round 15.
+  - Command: `train.py --family J3 --population 16 --rounds 26 --steps 1000 --fresh_noise --n_selection 2000 --init models/J3_best.pt`, i.e. 13 + 26 = 39 rounds in total instead of 40, to finish tonight.
+- **Rejected alternatives:**
+  - Restarting J3 from scratch (≈ 4 h 30 lost).
+  - Restarting from the best network without varying the learning rates (the 16 copies would all evolve the same way at first, and PBT would have nothing to choose from).
+- **Effect on the result:** small. By round 10, all 16 networks of the J3 population already descended from this same network (see the 09:50 entry), so restarting from it loses little diversity. The optimizer state (AdamW moments) is not in `J3_best.pt` and starts again from zero, which can cause a small dip in the first round.
+- **Checks:** with tiny networks, an interrupted then resumed J1 population continues where it stopped (rounds 3–4 after 1–2, same log file), and `--init` continues a J3 population from its saved best model.
+
 ### 2026-12-04 09:50 — Night results: J1 and J2 populations finished, J3 population running
 - **Status:** kept (J1, J2); in progress (J3)
 - **Summary:** the overnight chain worked. The populations of 16 networks improved on the single-network checks: J1 reaches a selection AUC of 0.859 (check: 0.850) and J2 0.888 (check: 0.879). The J3 population is halfway and already at 0.858, above its check (0.847). The old scan of the first challenge crashed because of a bug in how it read the test file; it is fixed and will be rerun.
