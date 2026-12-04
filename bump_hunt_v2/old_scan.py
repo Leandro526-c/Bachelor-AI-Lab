@@ -135,10 +135,12 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
 
+    # Each d[key] of an .npz file decompresses the whole array again: read each array once, outside the loop.
     d = np.load(args.stock)
-    M = len(d["label"])
+    counts, nbins, m_min, m_max, label = d["counts"], d["nbins"], d["m_min"], d["m_max"], d["label"]
+    M = len(label)
     idx = np.sort(np.random.default_rng(args.seed).choice(M, min(args.n, M), replace=False))
-    tasks = [(d["counts"][i, :d["nbins"][i]], float(d["m_min"][i]), float(d["m_max"][i])) for i in idx]
+    tasks = [(counts[i, :nbins[i]].copy(), float(m_min[i]), float(m_max[i])) for i in idx]
     print(f"Old scan: {len(idx)} histos from {args.stock} on {args.cores} cores")
     t0 = time.time()
     res = []
@@ -149,7 +151,7 @@ def main():
                 el = time.time() - t0
                 print(f"  {k + 1}/{len(idx)}  ({el / 60:.1f} min, ~{el / (k + 1) * (len(idx) - k - 1) / 60:.0f} min left)", flush=True)
     Z = np.array([r[0] for r in res], np.float32)
-    lab = d["label"][idx]
+    lab = label[idx]
     out = Path(args.stock).with_name(Path(args.stock).stem + "_old_scan.npz")
     np.savez_compressed(out, idx=idx, z=Z, mass=np.array([r[1] for r in res], np.float32),
                         background=np.array([r[2] for r in res]), seconds=np.array([r[3] for r in res], np.float32))

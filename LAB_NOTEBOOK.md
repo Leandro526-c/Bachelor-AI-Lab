@@ -64,6 +64,29 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 09:50 — Night results: J1 and J2 populations finished, J3 population running
+- **Status:** kept (J1, J2); in progress (J3)
+- **Summary:** the overnight chain worked. The populations of 16 networks improved on the single-network checks: J1 reaches a selection AUC of 0.859 (check: 0.850) and J2 0.888 (check: 0.879). The J3 population is halfway and already at 0.858, above its check (0.847). The old scan of the first challenge crashed because of a bug in how it read the test file; it is fixed and will be rerun.
+- **Why:** these populations are the main training of the project (see the entries of 14:40 and 22:10 on 3 December).
+- **Origin:** planned steps, run by `run_night.ps1` (Leandro's request).
+- **Data:** training 1,996,760 histos; each network scored on 4,000 selection histos (J1, J2) or 2,000 (J3).
+- **Results:**
+
+| Population | Best selection AUC (check) | Median at the end | Winning network | Duration |
+| --- | --- | --- | --- | --- |
+| J1 | **0.859** (0.850) | 0.857 | 160 channels × 16 blocks | 7 h 47 (ended 02:04) |
+| J2 | **0.888** (0.879) | 0.887 | 160 channels × 8 blocks | 3 h 40 (ended 05:49) |
+| J3 | 0.858 at round 11 of 40 (0.847) | 0.856 | 160 × 16 | ≈ 21 min per round, end expected ≈ 20:00 on Friday |
+
+  - Learning curves of the best network: J1 0.825 (round 1) → 0.847 (10) → 0.853 (20) → 0.857 (30) → 0.859 (40); J2 0.861 → 0.876 → 0.883 → 0.886 → 0.888. Both are still rising slowly at the end (≈ +0.001 every 5 rounds).
+  - Mean error on Z at the bump: J1 0.96, J2 0.53 (J2 also predicts the significance itself much more accurately).
+  - The population lowered the learning rates by itself, as expected from PBT: from ≈ 1.5e-3 at the start to ≈ 1e-4 (J1) and ≈ 6e-5 (J2) at the end.
+  - **Diversity was lost quickly:** by round 15, all 16 networks of each population descended from the same starting network (one "lineage"). So `evaluate.py --jury lineages` will add nothing: there is only one lineage per family.
+  - J2 was twice as fast as expected (3 h 40 instead of ≈ 8 h) because the population chose a shallower network (8 blocks), which is quicker per step. A smaller network winning also confirms that size was not the limit (entry of 16:45 on 3 December).
+  - **Old scan failure:** `old_scan.py` stopped with a memory error. Cause: reading `d["counts"][i]` from an `.npz` file decompresses the whole array again for every histo (5,000 times for each of 4 arrays). Fixed by reading each array once. The test with 8 histos works; the 5,000-histo run is to be redone.
+- **Conclusions:** the population gains about +0.01 AUC over a single network trained for half as long. J2 stays the strongest judge, and the GP information keeps paying off. The selection AUCs are slightly optimistic (the best of 16 networks was picked on these same histos); the honest numbers will come from the test set.
+- **Next steps:** rerun `old_scan.py`; at the end of J3, `evaluate.py` (meta-judge and final test), then `compare_real.py`.
+
 ### 2026-12-03 22:10 — Overnight chain after J1, and J3 population settings
 - **Status:** kept
 - **Summary:** a script (`run_night.ps1`) waits for the J1 population to finish, then runs the next steps one after the other without anyone at the computer: renaming the old files, the old scan of the first challenge, the J2 population, then the J3 population. For J3, each network is scored on 2,000 selection histos instead of 4,000, so that its population takes about 13 hours instead of 16.
