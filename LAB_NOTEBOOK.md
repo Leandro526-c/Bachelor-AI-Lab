@@ -64,6 +64,22 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 16:20 — A fourth judge: J4, a transformer
+- **Status:** in progress (code ready and tested on tiny networks; check and population to run after J3)
+- **Summary:** a fourth neural network is added to the jury. It sees the same data as J2 (counts + deviations from the GP background) and learns the same thing (the Z of each bin), but it reads the histo differently: with "attention", every bin can compare itself directly with every other bin, instead of seeing further and further through convolutions.
+- **Why:** the meta-judge gains most when its judges make mistakes on *different* histos. J1, J2 and J3 are all convolutional networks, so they share some blind spots. A transformer is the most different well-established architecture for sequences. The design entry (3 December, 12:30) had set it aside for lack of time; the populations then ran faster than planned (J2 in 3 h 40 instead of ≈ 8 h), which frees the graphics card for the weekend.
+- **Origin:** Leandro's question ("how do we train J4?"); Claude explained that J4 did not exist yet and proposed adding it; Leandro chose to add it before Wednesday.
+- **Method and parameters:**
+  - Same multi-scale convolutional input as the other networks (each bin first sees its neighbours, kernels 3/5/9/15), then 2 to 4 transformer layers (8 attention heads, feed-forward 4 × width, pre-normalization, GELU), then the same two outputs (Z per bin and a global "bump or not" score).
+  - Position given twice: the bin index (learned) and its fraction of the histo (histos have 30 to 99 bins). Padding bins are hidden from the attention.
+  - **2 to 4 layers, widths 128/160/192: 0.43 to 1.85 M parameters.** A transformer layer has about 6 times more parameters than a convolution block of the same width, so 8 to 16 layers would have exceeded the 2.4 M maximum kept for the other families (entry of 16:45, 3 December).
+  - **GP inputs (like J2), not raw counts (like J1):** J2 was the strongest judge (0.888), so the GP inputs clearly help; giving J4 the same inputs isolates the effect of the architecture.
+  - Same training as the others: J4 check (1 network, 20 rounds × 1,000 steps), then a population of 16 networks × 40 rounds × 1,000 steps. `run_j4.ps1` starts both automatically after the J3 population.
+- **Rejected alternatives:**
+  - A transformer on raw counts (would mostly repeat J1 with another architecture, and J1 was weaker than J2).
+  - A larger transformer (6+ layers): above the 2.4 M parameter maximum.
+- **Checks:** with tiny networks on the small server: J4 trains alone and as a population (selection AUC rising from 0.56 to 0.73 in 90 steps), is saved, reloaded by `judges.py` and evaluated like the others. Its speed on the real graphics card is still unknown; the check will measure it.
+
 ### 2026-12-04 11:15 — J3 population interrupted by a Windows Update restart; resuming added
 - **Status:** kept
 - **Summary:** at 10:48 Windows restarted the PC by itself to install an update, in the middle of the J3 population (round 14 of 40). The best J3 network so far was saved (selection AUC 0.860 at round 13), but the rest of the population was lost, because `train.py` could not resume a population. It can now: the whole population is saved after every round. J3 is restarted from its best network instead of from scratch.

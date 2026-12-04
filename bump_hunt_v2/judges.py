@@ -2,7 +2,7 @@
 The jury: computes each judge's Z(m) curve on a stock, then the features for the meta-judge.
 
 Judges:
-  J1, J2, J3      : the networks (files models/J?_best.pt, or the "lineages" for a wider jury)
+  J1, J2, J3, J4  : the networks (files models/J?_best.pt, or the "lineages" for a wider jury)
   S_poly          : classical likelihood scan, background = log-polynomial regression + edge terms
   S_gp            : likelihood scan, background = Gaussian process
   (oracle)        : true_z, the scan with the TRUE background: the theoretical limit, never used by the meta-judge
@@ -41,7 +41,7 @@ def compute_judges(stock, models, batch=256, scans=True):
                                   torch.from_numpy(stock["mask"][a:a + batch]).to(DEVICE)).cpu().numpy()
             for a in range(0, M, batch)])
     for name, (m, fam) in models.items():
-        if fam == "J2" and "gp_bkg" not in stock:
+        if fam in ("J2", "J4") and "gp_bkg" not in stock:
             print(f"  {name} skipped: no GP background in this stock (python add_backgrounds.py …)")
             continue
         outputs, bkgs = [], []

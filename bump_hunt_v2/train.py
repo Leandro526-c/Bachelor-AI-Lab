@@ -27,7 +27,7 @@ import torch
 import torch.nn.functional as F
 
 from common import DEVICE, auc, inputs, load_stock, scan_z, stock_to_gpu, to_tensors, z_max
-from networks import FAMILIES, build, n_parameters
+from networks import DEFAULT_DEPTHS, FAMILIES, build, n_parameters
 
 AMP = DEVICE.type == "cuda"
 
@@ -179,7 +179,8 @@ def main():
     p.add_argument("--batch", type=int, default=512)
     p.add_argument("--widths", type=int, nargs="+", default=[128, 160, 192],
                    help="widths drawn at random: with depths 8/12/16, from 0.55 to 2.41 M parameters")
-    p.add_argument("--depths", type=int, nargs="+", default=[8, 12, 16])
+    p.add_argument("--depths", type=int, nargs="+", default=None,
+                   help="blocks (J1-J3, default 8 12 16) or transformer layers (J4, default 2 3 4)")
     p.add_argument("--n_selection", type=int, default=4000, help="selection histos used for scoring")
     p.add_argument("--fresh_noise", action="store_true", help="J3: new Poisson fluctuation for every batch")
     p.add_argument("--seed", type=int, default=0)
@@ -193,12 +194,14 @@ def main():
                         "with varied learning rates; --rounds then counts the extra rounds")
     args = p.parse_args()
 
+    if args.depths is None:
+        args.depths = DEFAULT_DEPTHS[args.family]
     rng = np.random.default_rng(args.seed)
     torch.manual_seed(args.seed)
     gen = torch.Generator(device=DEVICE).manual_seed(args.seed)
     if args.fresh_noise and args.family != "J3":
         raise SystemExit("--fresh_noise only makes sense for J3 (true_z depends on the fluctuation).")
-    if args.family == "J2":
+    if args.family in ("J2", "J4"):
         for s in (args.train, args.selection):
             if "gp_bkg" not in np.load(s).files:
                 raise SystemExit(f"{s} has no GP background: first run  python add_backgrounds.py {s}")
@@ -208,7 +211,7 @@ def main():
     M = len(tr["label"])
     print(f"Device: {DEVICE} | training: {M} histos | selection: {len(sel['label'])} histos")
     if not args.stock_on_cpu:
-        useful = ["counts", "mask", "label"] + {"J1": ["true_z"], "J2": ["true_z", "gp_bkg"],
+        useful = ["counts", "mask", "label"] + {"J1": ["true_z"], "J2": ["true_z", "gp_bkg"], "J4": ["true_z", "gp_bkg"],
                                                 "J3": ["bkg", "poly_bkg"] + (["mu", "sig"] if args.fresh_noise else [])}[args.family]
         tr = {k: tr[k] for k in useful}                 # drop the unused columns (RAM)
         tr = stock_to_gpu(tr, useful)
