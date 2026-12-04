@@ -64,6 +64,19 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 21:25 — J3 population finished: 0.877; J4 check started
+- **Status:** kept
+- **Summary:** the J3 population (learned background + likelihood scan) finished at 21:14 with a best selection AUC of **0.877**, far above its single-network check (0.847). J3 is now clearly ahead of J1 and close to J2. The transformer chain started right after.
+- **Origin:** planned step (entries of 22:10 on 3 December and 11:15 today).
+- **Results:**
+  - Best selection AUC by round: 0.807 (round 1) → 0.857 (10) → 0.860 (13, restart point after the Windows restart) → 0.867 (20) → 0.873 (30) → 0.876 (35) → **0.877** (40). Median at the end 0.875.
+  - Mean error on Z at the bump: 2.21 → 0.62, the most accurate of the three convolutional judges (J1 0.96, J2 0.53 is close).
+  - Restarting from the best network after the restart (`--init`, 11:15) did not set it back: the curve continued rising from 0.860 without a visible dip.
+  - Duration: 10 h 04 for rounds 15–40 (≈ 22.5 min per round), plus the 13 rounds before the restart.
+  - Ranking of the populations (selection AUC): J2 0.888 > J3 0.877 > J1 0.859.
+- **Conclusions:** J3 gained the most from the population (+0.030 over its check, versus +0.009 for J1 and J2). It was still rising at the end (+0.002 over the last 5 rounds). Learning the background and leaving the significance to the statistical formula works well, and gives the most physically interpretable judge.
+- **J4 check (first measurement):** 192 × 4 transformer, ≈ 42 s per round of 1,000 steps (≈ 42 ms per step, a bit faster than J1). Round 1: 0.782. Expected end of the J4 population ≈ 5:00 on Saturday.
+
 ### 2026-12-04 19:05 — Old scan fails again for lack of memory while J3 trains; postponed to the end
 - **Status:** postponed
 - **Summary:** the rerun of the old scan (with the fix of 09:50) stopped at once: Windows refused it 24 MB of memory. It will be run at the very end, when no training is running.
