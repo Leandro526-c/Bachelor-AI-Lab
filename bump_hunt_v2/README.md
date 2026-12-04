@@ -14,7 +14,7 @@ Theresa's repository is **never modified**: we clone it next to this one and our
 | **J1 "BumpNet"** | the counts | `true_z` in each bin |
 | **J2 "network + GP"** | counts + pulls of a Gaussian-process background | `true_z` in each bin |
 | **J3 "learned background"** | counts + pulls of a polynomial background | the smooth **background**, then likelihood scan → Z |
-| **J4 "transformer"** | counts + pulls of a Gaussian-process background | `true_z` in each bin, with attention (every bin compares itself with every other bin) instead of convolutions |
+| **J4, J5, J6 "transformers"** | same as J2, J1 and J3 respectively | same as J2, J1 and J3, with attention (every bin compares itself with every other bin) instead of convolutions |
 | **S_poly**, **S_gp** | the counts | nothing: classical scans (polynomial + edge terms, or GP background) |
 | **meta-judge** | max Z, position and width of each judge's peak + agreement between judges | logistic regression (~20 weights) |
 
@@ -97,8 +97,13 @@ python train.py --family J3 --population 1 --rounds 20 --steps 1000 --fresh_nois
 python train.py --family J1 --population 16 --rounds 40 --steps 1000
 python train.py --family J2 --population 16 --rounds 40 --steps 1000
 python train.py --family J3 --population 16 --rounds 40 --steps 1000 --fresh_noise --n_selection 2000
-python train.py --family J4 --population 1  --rounds 20 --steps 1000     # J4 transformer: check, then population
-python train.py --family J4 --population 16 --rounds 40 --steps 1000     # (run_j4.ps1 chains both after J3)
+# Transformers (run_transformers.ps1 chains all six commands after J3): check, then population, for each
+python train.py --family J4 --population 1  --rounds 20 --steps 1000
+python train.py --family J4 --population 16 --rounds 40 --steps 1000
+python train.py --family J5 --population 1  --rounds 20 --steps 1000
+python train.py --family J5 --population 16 --rounds 40 --steps 1000
+python train.py --family J6 --population 1  --rounds 20 --steps 1000 --fresh_noise --n_selection 2000
+python train.py --family J6 --population 16 --rounds 40 --steps 1000 --fresh_noise --n_selection 2000
 # If a population stops (crash, Windows restart), the same command with --resume continues after the last finished round.
 # --init models/J3_best.pt starts a new population from a saved model (used once, see LAB_NOTEBOOK.md, 4 December).
 

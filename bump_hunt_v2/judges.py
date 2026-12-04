@@ -2,7 +2,7 @@
 The jury: computes each judge's Z(m) curve on a stock, then the features for the meta-judge.
 
 Judges:
-  J1, J2, J3, J4  : the networks (files models/J?_best.pt, or the "lineages" for a wider jury)
+  J1 ... J6       : the networks (files models/J?_best.pt, or the "lineages" for a wider jury)
   S_poly          : classical likelihood scan, background = log-polynomial regression + edge terms
   S_gp            : likelihood scan, background = Gaussian process
   (oracle)        : true_z, the scan with the TRUE background: the theoretical limit, never used by the meta-judge
@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from common import DEVICE, polynomial_background, scan_z, to_tensors
-from networks import build
+from networks import FAMILIES, build
 from train import output_and_z
 
 
@@ -32,7 +32,7 @@ def load_models(folder, pattern="*_best.pt"):
 
 @torch.no_grad()
 def compute_judges(stock, models, batch=256, scans=True):
-    """Returns (dict name -> Z (M, N), dict name -> ms per histo, J3 backgrounds (M, N) or None)."""
+    """Returns (dict name -> Z (M, N), dict name -> ms per histo, backgrounds learned by J3 (or J6) (M, N) or None)."""
     M = len(stock["label"])
     zs, times, bkg_j3 = {}, {}, None
     if "poly_bkg" not in stock:
@@ -41,7 +41,7 @@ def compute_judges(stock, models, batch=256, scans=True):
                                   torch.from_numpy(stock["mask"][a:a + batch]).to(DEVICE)).cpu().numpy()
             for a in range(0, M, batch)])
     for name, (m, fam) in models.items():
-        if fam in ("J2", "J4") and "gp_bkg" not in stock:
+        if FAMILIES[fam]["input"] == "gp" and "gp_bkg" not in stock:
             print(f"  {name} skipped: no GP background in this stock (python add_backgrounds.py …)")
             continue
         outputs, bkgs = [], []
@@ -50,13 +50,13 @@ def compute_judges(stock, models, batch=256, scans=True):
             b = to_tensors(stock, np.arange(a, min(M, a + batch)))
             per_bin, _, z = output_and_z(m, b, fam)
             outputs.append(z.cpu().numpy())
-            if fam == "J3":
+            if FAMILIES[fam]["output"] == "background":
                 bkgs.append(per_bin.cpu().numpy())
         if DEVICE.type == "cuda":
             torch.cuda.synchronize()
         times[name] = 1000 * (time.time() - t) / M
         zs[name] = np.concatenate(outputs)
-        if fam == "J3" and bkg_j3 is None:
+        if FAMILIES[fam]["output"] == "background" and (bkg_j3 is None or fam == "J3"):
             bkg_j3 = np.concatenate(bkgs)
     if scans:
         for name, key in (("S_poly", "poly_bkg"), ("S_gp", "gp_bkg")):

@@ -64,7 +64,7 @@ class EMA:
 def prepare_batch(stock, idx, family, fresh_noise, gen):
     batch = to_tensors(stock, idx)
     if fresh_noise:
-        # New Poisson fluctuation for every batch: unlimited data (only for J3, which learns the BACKGROUND,
+        # New Poisson fluctuation for every batch: unlimited data (only for J3/J6, which learn the BACKGROUND,
         # because true_z depends on the fluctuation and cannot be recomputed on the fly).
         lam = batch["bkg"] + batch["mu"].unsqueeze(1) * batch["sig"]
         batch["counts"] = torch.poisson(lam.clamp(min=0), generator=gen) * batch["mask"]
@@ -73,7 +73,7 @@ def prepare_batch(stock, idx, family, fresh_noise, gen):
 
 
 def output_and_z(model, batch, family, with_z=True):
-    """Returns (per_bin, glob, z); for J3, per_bin is the predicted BACKGROUND and z comes from the scan."""
+    """Returns (per_bin, glob, z); for J3/J6, per_bin is the predicted BACKGROUND and z comes from the scan."""
     x, extras = inputs(batch, FAMILIES[family]["input"])
     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=AMP):
         per_bin, glob = model(x, batch["mask"])
@@ -180,9 +180,9 @@ def main():
     p.add_argument("--widths", type=int, nargs="+", default=[128, 160, 192],
                    help="widths drawn at random: with depths 8/12/16, from 0.55 to 2.41 M parameters")
     p.add_argument("--depths", type=int, nargs="+", default=None,
-                   help="blocks (J1-J3, default 8 12 16) or transformer layers (J4, default 2 3 4)")
+                   help="blocks (J1-J3, default 8 12 16) or transformer layers (J4-J6, default 2 3 4)")
     p.add_argument("--n_selection", type=int, default=4000, help="selection histos used for scoring")
-    p.add_argument("--fresh_noise", action="store_true", help="J3: new Poisson fluctuation for every batch")
+    p.add_argument("--fresh_noise", action="store_true", help="J3/J6: new Poisson fluctuation for every batch")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--stock_on_cpu", action="store_true",
                    help="keep the training stock in RAM instead of copying it to the GPU (slower)")
@@ -199,9 +199,10 @@ def main():
     rng = np.random.default_rng(args.seed)
     torch.manual_seed(args.seed)
     gen = torch.Generator(device=DEVICE).manual_seed(args.seed)
-    if args.fresh_noise and args.family != "J3":
-        raise SystemExit("--fresh_noise only makes sense for J3 (true_z depends on the fluctuation).")
-    if args.family in ("J2", "J4"):
+    fam = FAMILIES[args.family]
+    if args.fresh_noise and fam["output"] != "background":
+        raise SystemExit("--fresh_noise only makes sense for J3/J6 (true_z depends on the fluctuation).")
+    if fam["input"] == "gp":
         for s in (args.train, args.selection):
             if "gp_bkg" not in np.load(s).files:
                 raise SystemExit(f"{s} has no GP background: first run  python add_backgrounds.py {s}")
@@ -211,8 +212,10 @@ def main():
     M = len(tr["label"])
     print(f"Device: {DEVICE} | training: {M} histos | selection: {len(sel['label'])} histos")
     if not args.stock_on_cpu:
-        useful = ["counts", "mask", "label"] + {"J1": ["true_z"], "J2": ["true_z", "gp_bkg"], "J4": ["true_z", "gp_bkg"],
-                                                "J3": ["bkg", "poly_bkg"] + (["mu", "sig"] if args.fresh_noise else [])}[args.family]
+        useful = ["counts", "mask", "label"]
+        useful += ["bkg", "poly_bkg"] if fam["output"] == "background" else ["true_z"]
+        useful += ["gp_bkg"] if fam["input"] == "gp" else []
+        useful += ["mu", "sig"] if args.fresh_noise else []
         tr = {k: tr[k] for k in useful}                 # drop the unused columns (RAM)
         tr = stock_to_gpu(tr, useful)
     on_gpu = isinstance(tr["counts"], torch.Tensor)

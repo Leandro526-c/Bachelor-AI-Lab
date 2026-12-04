@@ -64,6 +64,21 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 16:30 — Three transformers, one twin per convolutional network; jury kept simple
+- **Status:** in progress (code ready and tested on tiny networks; to run after J3)
+- **Summary:** instead of a single transformer, there will be three, each the "twin" of a convolutional network: same inputs and same target, only the architecture differs. J4 is the twin of J2 (GP inputs, predicts Z), J5 of J1 (raw counts, predicts Z), J6 of J3 (learns the background, then likelihood scan). The jury stays one network per family: the best survivor of each population.
+- **Why:**
+  - Each pair compares convolutions and attention on exactly the same task, which answers cleanly which architecture suits bump hunting better.
+  - The meta-judge gains when its judges make different mistakes; the transformers bring a second way of reading the histos for each kind of input. The expected gain for the meta-judge is modest (a few thousandths of AUC), the pairwise comparison is the main interest.
+  - Time allows it: the populations ran faster than planned, and the graphics card is free from Friday evening to Monday.
+- **Origin:** Leandro asked why the jury would have one transformer for three convolutional networks, and why there would be no time for more before Wednesday. Claude had been too cautious; after counting the remaining GPU hours, Claude proposed the three twins and Leandro agreed.
+- **Method and parameters:** `networks.FAMILIES` now gives each family an input, an output and an architecture; J4-J6 use the `Transformer` class (2 to 4 layers, 0.43 to 1.85 M parameters, see the 16:20 entry). Each family gets a check (1 network, 20 rounds × 1,000 steps), then a population (16 × 40 × 1,000), J6 with the same settings as J3 (`--fresh_noise --n_selection 2000`). `run_transformers.ps1` chains all six runs after J3 (it replaces `run_j4.ps1`).
+- **Expected timeline (speed of the transformers still unknown):** J4 overnight Friday → Saturday, J5 Saturday, J6 Saturday evening → Sunday (slowest, because each score needs a likelihood scan, like J3), final evaluation Sunday evening or Monday. If the J4 check shows the transformers are much slower than the convolutional networks, J6 can be dropped.
+- **Rejected alternatives:**
+  - **Two-level jury** (Leandro's idea): a judge per family combining several survivors, then the meta-judge combining the family verdicts. A learned family judge would have to be fitted on the same 20,000 selection histos as the meta-judge, which would make its verdicts look better than they are; the selection set would have to be split in two. The safe version, averaging the Z of the 4 best survivors of each family, was also set aside: the survivors all descend from the same ancestor (09:50 entry), so the expected gain (+0.001 to +0.005 AUC) is about the size of the test uncertainty (±0.004), while it would multiply the evaluation time of J3 and J6 by 4. Leandro chose to keep the jury simple.
+  - A single transformer (J4 only): would not allow the pairwise comparison.
+- **Checks:** with tiny networks: J5 and J6 train as populations, J3 still trains as before, and `judges.py` loads and evaluates J3, J5 and J6 together (J6's learned background is handled like J3's).
+
 ### 2026-12-04 16:20 — A fourth judge: J4, a transformer
 - **Status:** in progress (code ready and tested on tiny networks; check and population to run after J3)
 - **Summary:** a fourth neural network is added to the jury. It sees the same data as J2 (counts + deviations from the GP background) and learns the same thing (the Z of each bin), but it reads the histo differently: with "attention", every bin can compare itself directly with every other bin, instead of seeing further and further through convolutions.
@@ -74,7 +89,7 @@ The run times in this notebook were measured on two machines:
   - Position given twice: the bin index (learned) and its fraction of the histo (histos have 30 to 99 bins). Padding bins are hidden from the attention.
   - **2 to 4 layers, widths 128/160/192: 0.43 to 1.85 M parameters.** A transformer layer has about 3 times more parameters than a convolution block of the same width (≈ 12 × width² against ≈ 4 × width²), so 8 to 16 layers would have exceeded the 2.4 M maximum kept for the other families (entry of 16:45, 3 December).
   - **GP inputs (like J2), not raw counts (like J1):** J2 was the strongest judge (0.888), so the GP inputs clearly help; giving J4 the same inputs isolates the effect of the architecture.
-  - Same training as the others: J4 check (1 network, 20 rounds × 1,000 steps), then a population of 16 networks × 40 rounds × 1,000 steps. `run_j4.ps1` starts both automatically after the J3 population.
+  - Same training as the others: J4 check (1 network, 20 rounds × 1,000 steps), then a population of 16 networks × 40 rounds × 1,000 steps. `run_j4.ps1` started both automatically after the J3 population (replaced at 16:30 by `run_transformers.ps1`).
 - **Rejected alternatives:**
   - A transformer on raw counts (would mostly repeat J1 with another architecture, and J1 was weaker than J2).
   - A larger transformer (6+ layers): above the 2.4 M parameter maximum.

@@ -1,12 +1,15 @@
 """
 The networks. All output one value PER BIN and accept any number of bins
-(histos are zero-padded and a mask is given). J1-J3 are fully convolutional; J4 uses attention.
+(histos are zero-padded and a mask is given). J1-J3 are fully convolutional; J4-J6 are transformers
+with the same inputs and targets as J2, J1 and J3 respectively.
 
 Judge families:
   J1 "BumpNet"             : raw counts                                -> Z per bin
   J2 "network + GP"        : counts + pulls of the GP background       -> Z per bin
   J3 "learned background"  : counts + pulls of the polynomial background -> BACKGROUND per bin, then likelihood scan -> Z
-  J4 "transformer"         : counts + pulls of the GP background       -> Z per bin, with attention instead of convolutions
+  J4 "transformer + GP"    : like J2, with attention instead of convolutions
+  J5 "transformer"         : like J1, with attention
+  J6 "transformer, learned background" : like J3, with attention
 """
 import torch
 import torch.nn as nn
@@ -15,14 +18,16 @@ import torch.nn.functional as F
 from common import N_CHANNELS
 
 FAMILIES = {
-    "J1": dict(input="raw", output="z"),
-    "J2": dict(input="gp", output="z"),
-    "J3": dict(input="poly", output="background"),
-    "J4": dict(input="gp", output="z"),
+    "J1": dict(input="raw", output="z", arch="conv"),
+    "J2": dict(input="gp", output="z", arch="conv"),
+    "J3": dict(input="poly", output="background", arch="conv"),
+    "J4": dict(input="gp", output="z", arch="transformer"),
+    "J5": dict(input="raw", output="z", arch="transformer"),
+    "J6": dict(input="poly", output="background", arch="transformer"),
 }
 # Default sizes drawn by train.py. A transformer layer has more parameters than a convolution block:
-# 2 to 4 layers keep J4 between 0.4 and 1.8 M parameters, within the 2.4 M maximum of the other families.
-DEFAULT_DEPTHS = {"J1": [8, 12, 16], "J2": [8, 12, 16], "J3": [8, 12, 16], "J4": [2, 3, 4]}
+# 2 to 4 layers keep the transformers between 0.4 and 1.85 M parameters, within the 2.4 M maximum of the others.
+DEFAULT_DEPTHS = {f: ([2, 3, 4] if v["arch"] == "transformer" else [8, 12, 16]) for f, v in FAMILIES.items()}
 
 
 class Block(nn.Module):
@@ -114,4 +119,4 @@ def n_parameters(model):
 
 
 def build(settings):
-    return Transformer(**settings) if settings["family"] == "J4" else Network(**settings)
+    return Transformer(**settings) if FAMILIES[settings["family"]]["arch"] == "transformer" else Network(**settings)

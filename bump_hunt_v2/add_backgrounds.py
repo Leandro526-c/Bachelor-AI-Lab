@@ -7,7 +7,7 @@ Step 2: add to a stock the two "classical" backgrounds, estimated from the count
               at least `--lmin` × the mass range, around a degree-3 trend.
               The minimum length prevents the GP from swallowing a one-bin bump.
 
-These backgrounds are used (1) as inputs to the J2/J3 networks, as pulls, (2) by the classical scans S_poly and S_gp.
+These backgrounds are used (1) as inputs to the J2-J4 and J6 networks, as pulls, (2) by the classical scans S_poly and S_gp.
 
 Run in a terminal:  python add_backgrounds.py stocks/selection.npz --cores 20
 Count ~20 ms per histo per core for the GP (measured on a small set, server CPU).

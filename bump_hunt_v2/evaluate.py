@@ -187,7 +187,7 @@ def figures(test, z_test, names, p_t, lab_t, bkg_j3, res, folder):
     h.stairs(test["counts"][i, :L], x, color="black", label="data (Poisson)")
     h.stairs(test["bkg"][i, :L], x, color="grey", ls="--", label="true background")
     if bkg_j3 is not None:
-        h.stairs(bkg_j3[i, :L], x, color=colors.get("J3", "C2"), label="background guessed by J3")
+        h.stairs(bkg_j3[i, :L], x, color=colors.get("J3", "C2"), label="background guessed by J3/J6")
     h.set_yscale("log"); h.set_ylabel("events"); h.legend(frameon=False)
     h.set_title(f"Injected bump: Z = {test['wanted_z'][i]:.1f}")
     for n in names:
