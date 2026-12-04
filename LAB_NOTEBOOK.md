@@ -64,6 +64,15 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 19:05 — Old scan fails again for lack of memory while J3 trains; postponed to the end
+- **Status:** postponed
+- **Summary:** the rerun of the old scan (with the fix of 09:50) stopped at once: Windows refused it 24 MB of memory. It will be run at the very end, when no training is running.
+- **Why:** the old scan is only needed for the final comparison and takes ≈ 15 min; trying again during the training runs could also endanger them.
+- **Origin:** problem reported by Leandro; diagnosis and decision proposed by Claude.
+- **Observations:** a few minutes later, 22 GB of RAM and 21.3 GB of virtual memory were free, and the J3 training process used 10.1 GB of private memory, more than expected since its training stock is on the graphics card. The failure was therefore a short peak, not a permanent shortage. Most likely explanation, not verified: on Windows, memory reserved on the graphics card also counts towards the system's committed memory, and J3's total rises briefly during some steps (evaluation, saving the population).
+- **Effect:** none on the training runs (J1–J3 never had memory errors; J4–J6 load the data the same way).
+- **Next steps:** `python old_scan.py stocks/test.npz --n 5000 --cores 12` after the J6 population, just before `evaluate.py`.
+
 ### 2026-12-04 16:30 — Three transformers, one twin per convolutional network; jury kept simple
 - **Status:** in progress (code ready and tested on tiny networks; to run after J3)
 - **Summary:** instead of a single transformer, there will be three, each the "twin" of a convolutional network: same inputs and same target, only the architecture differs. J4 is the twin of J2 (GP inputs, predicts Z), J5 of J1 (raw counts, predicts Z), J6 of J3 (learns the background, then likelihood scan). The jury stays one network per family: the best survivor of each population.
