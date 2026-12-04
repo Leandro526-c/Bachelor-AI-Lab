@@ -64,6 +64,18 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-04 21:30 — J4 check (transformer twin of J2): 0.8725
+- **Status:** kept
+- **Summary:** the single-network check of J4 (transformer, same GP inputs and Z target as J2) reached a best selection AUC of **0.8725**, against 0.879 for the check of its convolutional twin J2. A near tie; the J4 population started at 21:28.
+- **Origin:** planned step (entry of 16:30).
+- **Method and parameters:** `train.py --family J4 --population 1 --rounds 20 --steps 1000`; the draw gave 192 × 4 (1.85 M parameters, below the 2.4 M maximum). 14.1 min in total (≈ 42 s per round).
+- **Results:**
+  - Best selection AUC by round: 0.782, 0.801, 0.805, 0.811, 0.826, 0.849, 0.856, 0.859, 0.862, 0.862, 0.865, 0.866, 0.866, 0.865, 0.869, 0.870, 0.870, 0.871, 0.871, **0.8725**.
+  - Mean error on Z at the bump: 0.73.
+  - Comparison of checks: J2 0.879 > **J4 0.8725** > J1 0.850 > J3 0.847.
+- **Conclusions:** the gap with J2 (−0.007) is about the statistical noise of an AUC computed on 4,000 histos (≈ ±0.007), so neither architecture wins at this stage. The curve was still rising at round 20 and the loss and AUC did not plateau together: the network lacked training rounds rather than parameters, so 1.85 M is enough.
+- **Next steps:** J4 population (16 × 40 × 1000), expected end ≈ 5:00 on Saturday; then J5 and J6 run automatically (`run_transformers.ps1`).
+
 ### 2026-12-04 21:25 — J3 population finished: 0.877; J4 check started
 - **Status:** kept
 - **Summary:** the J3 population (learned background + likelihood scan) finished at 21:14 with a best selection AUC of **0.877**, far above its single-network check (0.847). J3 is now clearly ahead of J1 and close to J2. The transformer chain started right after.
