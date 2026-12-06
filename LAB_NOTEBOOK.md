@@ -64,6 +64,27 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 06:50 — Transformer populations finished: J4 0.887, J5 0.849, J6 0.853
+- **Status:** kept
+- **Summary:** the three transformer twins finished their populations (16 networks × 40 rounds × 1,000 steps each). With the GP background as input, the transformer (J4) ties its convolutional twin J2. Without it, on raw counts (J5) or when it learns the background itself (J6), it stays clearly below its convolutional twin.
+- **Origin:** planned step (entry of 2026-12-04 16:30), chained by `run_transformers.ps1`.
+- **Results (best selection AUC):**
+
+| Inputs | Convolutional twin | Transformer twin | Transformer check (1 network) |
+| --- | --- | --- | --- |
+| GP background | J2 0.888 | J4 **0.887** | 0.8725 |
+| Raw counts | J1 0.859 | J5 0.849 | 0.830 |
+| Learned background (polynomial pulls) | J3 0.877 | J6 0.853 | 0.845 |
+
+  - Curves (best so far, rounds 5 / 10 / 20 / 30 / 40): J4 0.867 / 0.874 / 0.883 / 0.886 / 0.887; J5 0.824 / 0.833 / 0.844 / 0.846 / 0.849; J6 0.812 / 0.816 / 0.840 / 0.849 / 0.853.
+  - Durations: J4 619 min (ended Sat 07:48), J5 612 min (ended Sat 18:14), J6 661 min (ended Sun 05:46).
+  - Each population again collapsed to a single lineage.
+- **Conclusions:**
+  - Attention is as good as convolutions when the background shape is given (J4 vs J2: −0.001, well within the ±0.007 noise of the 4,000-histo score).
+  - When the network has to infer the smooth background shape itself, convolutions win by 0.010 (J1 vs J5) and 0.024 (J3 vs J6). Likely reason: convolutions are built to see local shapes (a bump on a smooth curve); the transformer must learn this from data.
+  - J6 was still rising at the end (+0.004 over the last 10 rounds); it might gain with more rounds, but not enough to catch up with J3 within the deadline.
+- **Next steps:** `old_scan.py` (comparison with the first challenge's scan), then `evaluate.py`: meta-judge and final exam on the 50,000 test histos with the six judges + S_poly and S_gp.
+
 ### 2026-12-04 21:30 — J4 check (transformer twin of J2): 0.8725
 - **Status:** kept
 - **Summary:** the single-network check of J4 (transformer, same GP inputs and Z target as J2) reached a best selection AUC of **0.8725**, against 0.879 for the check of its convolutional twin J2. A near tie; the J4 population started at 21:28.
