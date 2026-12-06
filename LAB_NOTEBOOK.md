@@ -64,6 +64,22 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 10:55 — Adapted judges: 94% on the 100 histos of the first challenge (old scan 92%)
+- **Status:** kept
+- **Summary:** after fine-tuning on first-challenge-like simulations (entry of 08:30), every network recovers: on the 100 real labelled histos the meta-judge goes from 52% to **94%**, and five of the six networks reach 92–93%, at the level of the old likelihood scan (92%) that had been tuned specifically for these data. Nothing was tuned on the 100 histos.
+- **Origin:** run of `run_challenge.ps1` by Leandro (≈ 3 h, ended ≈ 10:50).
+- **Results:**
+  - 100 real histos (accuracy): J1 93%, J2 93%, J3 92%, J4 92%, J5 89%, J6 93%, S_poly 76%, S_gp 81%, **meta-judge 94%**; old scan 92%; before adaptation: meta-judge 52%, networks 51–67%.
+  - Challenge-style simulated test set (20,003 histos): meta-judge AUC 0.903, 85.5% accuracy, 4.1% false alarms; networks 0.894–0.902; S_poly 0.830, S_gp 0.764; oracle 0.921. The gap to the theoretical limit is smaller than on Bump_Generation's default histos (0.018 against 0.032), because these histos have far fewer events and less room for background-modelling errors.
+  - Meta-judge weights: J4 2.17, J3 1.20, J6 1.01, J2 0.87; J1 −0.31, S_poly −0.48 (correlated judges, read with care).
+  - Black box (10 histos): flagged as bumps 003 (P = 1.00), 004 (0.99), 006 (0.72); the other seven between 0.06 and 0.34.
+- **Conclusions:**
+  - The 07:45 failure was a pure domain shift: the same architectures, adapted for 15 rounds to the right kind of histos, work on real-looking data.
+  - 94% vs 92% is within the statistical uncertainty of 100 histos (±2.4 points for one standard deviation), so the honest statement is "at least as good as the old scan tuned for these data", not "better".
+  - Fine-tuning from a model trained on a large, varied generator is quick (≈ 30 min per family) compared with training from scratch (≈ 7 h).
+  - The black-box verdict now comes from adapted models, but it rests on the assumption that the black box resembles the 100 labelled histos.
+- **Next steps:** presentation (Wednesday 9 December).
+
 ### 2026-12-06 08:30 — Adapting the six judges to first-challenge-like histos (planned)
 - **Status:** in progress (code ready and tested on tiny networks; run by Leandro with `run_challenge.ps1`)
 - **Summary:** to see whether the networks' failure on the 100 histos of the first challenge (entry of 07:45) is only a matter of training data, three new stocks are generated with the official generator, set so that their histos look like the first challenge's (more bins, far fewer events). Each of the six judges starts from its best network and is fine-tuned on them, then the meta-judge is retrained and the 100 real histos are tested again.
