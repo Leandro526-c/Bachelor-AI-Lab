@@ -240,7 +240,7 @@ def main():
         if len(members) != P:
             raise SystemExit(f"--resume: the saved population has {len(members)} networks, not {P}.")
         rng.bit_generator.state = saved["rng"]
-        gen.set_state(saved["gen"])
+        gen.set_state(saved["gen"].cpu())                # torch.load(map_location=cuda) moved it to the GPU
         first_round, best_overall = saved["round"] + 1, saved["best_overall"]
         print(f"Resuming {name} after round {saved['round']} (best selection AUC so far {best_overall:.4f})")
     elif args.init:
