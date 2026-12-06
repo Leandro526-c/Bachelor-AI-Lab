@@ -7,7 +7,8 @@
 # 12 rounds instead of 40: these histos are longer (up to 200 bins), so a round is slower, and everything
 # must be finished on Monday around noon. If time runs short, J2 (last) can be stopped with Ctrl+C:
 # its best network so far is already saved.
-# If a population stops (e.g. a restart), continue it with the same command plus --resume (without --init).
+# Restart-safe: simply run the script again after a crash or a Windows restart. A finished family (summary file
+# present) is skipped; a family that has a saved state continues with --resume after its last finished round.
 #
 # Start it from bump_hunt_v2, in a PowerShell window that stays open (don't click inside it):
 #   powershell -ExecutionPolicy Bypass -File run_challenge_pop.ps1
@@ -28,8 +29,23 @@ $data = @("--train", "stocks\challenge_train.npz", "--selection", "stocks\challe
           "--population", "16", "--rounds", "12", "--steps", "1000", "--out", "models_challenge")
 $bkg = @("--fresh_noise", "--n_selection", "2000")
 
-Step "challenge_J4_pop16" (@("train.py", "--family", "J4", "--init", "models_challenge\J4_best.pt") + $data)
-Step "challenge_J3_pop16" (@("train.py", "--family", "J3", "--init", "models_challenge\J3_best.pt") + $data + $bkg)
-Step "challenge_J2_pop16" (@("train.py", "--family", "J2", "--init", "models_challenge\J2_best.pt") + $data)
+function Population($family, $extra) {
+    if (Test-Path "models_challenge\$($family)_pop16_summary.json") {
+        Write-Host "$family population already finished: skipped"
+        return
+    }
+    if (Test-Path "models_challenge\$($family)_pop16_state.pt") {
+        $start = @("--resume")                                           # continue after the last finished round
+        $name = "challenge_$($family)_pop16_resume_$(Get-Date -Format 'HHmm')"
+    } else {
+        $start = @("--init", "models_challenge\$($family)_best.pt")
+        $name = "challenge_$($family)_pop16"
+    }
+    Step $name (@("train.py", "--family", $family) + $start + $data + $extra)
+}
+
+Population "J4" @()
+Population "J3" $bkg
+Population "J2" @()
 
 Write-Host "$(Get-Date -Format 'HH:mm') all done. Next (after git pull): the evaluation commands sent by Claude."
