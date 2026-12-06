@@ -64,6 +64,37 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 07:35 — Final exam on the test set: meta-judge AUC 0.893, old scan 0.592
+- **Status:** kept (main result of the project)
+- **Summary:** the six networks, the two classical scans and the meta-judge were evaluated once on the 49,933 test histos, never used before. The meta-judge (logistic regression on the judges' outputs) reaches **AUC 0.893 and 84.1% accuracy**, above every single judge (best 0.885) and far above the scan of the first challenge (0.592 on a common subset of 5,000 histos). The theoretical limit (oracle, true background) is 0.925.
+- **Origin:** planned final step; commands run by Leandro: `old_scan.py stocks/test.npz --n 5000 --cores 12`, then `evaluate.py` (one best network per family).
+- **Results (full test set):**
+
+| Judge | AUC | Accuracy | Bumps found | False alarms | Z error at peak (mean ± spread) |
+| --- | --- | --- | --- | --- | --- |
+| J1 conv, raw | 0.856 | 80.1% | 68.9% | 8.8% | −0.43 ± 1.49 |
+| J2 conv, GP | 0.885 | 83.3% | 73.5% | 7.0% | −0.25 ± 0.95 |
+| J3 conv, learned background | 0.884 | 83.6% | 73.0% | 6.0% | −0.38 ± 1.12 |
+| J4 transformer, GP | 0.884 | 83.2% | 73.2% | 6.9% | −0.26 ± 0.98 |
+| J5 transformer, raw | 0.845 | 79.2% | 68.4% | 10.3% | −0.54 ± 1.56 |
+| J6 transformer, learned background | 0.859 | 81.3% | 69.4% | 7.0% | −0.70 ± 1.47 |
+| S_poly | 0.661 | 64.0% | 72.8% | 44.6% | −2.95 ± 3.97 |
+| S_gp | 0.586 | 58.9% | 25.7% | 8.3% | −4.64 ± 5.52 |
+| Average of the judges | 0.881 | 82.8% | 71.9% | 6.4% | |
+| **Meta-judge** | **0.893** | **84.1%** | **74.8%** | 6.8% | |
+| Oracle (true background) | 0.925 | 87.3% | 78.6% | 4.0% | 0 |
+
+  - Common subset of 5,000 histos with the old scan of the first challenge (Z > 3.5): old scan AUC 0.592, 69.7% accuracy, 21.5% false alarms; meta-judge 0.895, 84.5%, 6.7%.
+  - Meta-judge weights (standardized features): J3 Zmax 2.45, J2 Zmax 1.15, J4 Zmax 0.34, S_gp Zmax −0.19, J1 Zmax 0.15; all others below 0.1 in absolute value.
+  - By background family, the meta-judge stays between 0.883 and 0.912; the classical scans range from 0.53 to 0.85.
+  - The best networks place the peak in the right position in 96–97% of the found bumps.
+- **Conclusions:**
+  - The meta-judge closes 20% of the remaining gap between the best single judge and the theoretical limit (0.885 → 0.893, limit 0.925). It beats the simple average of the judges (0.881): learning the weights matters.
+  - It relies mostly on J3 (learned background + likelihood scan) and J2 (GP pulls): the two judges that reach the same level by different routes. J4 brings little extra because it is J2's twin and makes similar mistakes. The weights must be read with care: the judges are strongly correlated, so weights can shift between similar judges.
+  - On the test set J2, J3 and J4 are tied (0.884–0.885); the selection score had put J3 0.010 lower, which was within its noise.
+  - The networks underestimate Z at the peak a little (mean −0.25 to −0.70 sigma): they are slightly cautious.
+- **Next steps:** optional `compare_real.py` on the 100 histos of the first challenge; presentation on Wednesday 9 December.
+
 ### 2026-12-06 06:50 — Transformer populations finished: J4 0.887, J5 0.849, J6 0.853
 - **Status:** kept
 - **Summary:** the three transformer twins finished their populations (16 networks × 40 rounds × 1,000 steps each). With the GP background as input, the transformer (J4) ties its convolutional twin J2. Without it, on raw counts (J5) or when it learns the background itself (J6), it stays clearly below its convolutional twin.
