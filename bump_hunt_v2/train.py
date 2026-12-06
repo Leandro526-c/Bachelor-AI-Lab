@@ -192,8 +192,13 @@ def main():
     p.add_argument("--init", default=None,
                    help="start every network of the population from this saved model (e.g. models/J3_best.pt), "
                         "with varied learning rates; --rounds then counts the extra rounds")
+    p.add_argument("--finetune", action="store_true",
+                   help="with --init and a new kind of stock: forget the saved model's score (measured on other data), "
+                        "so that the first new round is saved")
     args = p.parse_args()
 
+    if args.finetune and not args.init:
+        raise SystemExit("--finetune needs --init <model>.")
     if args.depths is None:
         args.depths = DEFAULT_DEPTHS[args.family]
     rng = np.random.default_rng(args.seed)
@@ -250,7 +255,7 @@ def main():
             mb.ema.n = 10 ** 6                                                # EMA already warmed up
             mb.lineage = ck.get("lineage", "init")
             members.append(mb)
-        best_overall = float(ck.get("selection_auc", -1.0))
+        best_overall = -1.0 if args.finetune else float(ck.get("selection_auc", -1.0))
         print(f"Starting from {args.init} (selection AUC {best_overall:.4f}), learning rates varied around {ck.get('lr', 5e-4):.1e}")
     for k in range(P if not members else 0):
         st = dict(family=args.family, width=int(rng.choice(args.widths)),

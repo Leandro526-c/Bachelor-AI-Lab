@@ -16,6 +16,8 @@ Examples (in a terminal, NOT in Jupyter):
 
 Option --without exponential linear ... : removes background shapes ("hidden family" test).
 Option --only cosh_half                 : keeps only these shapes (to test on a hidden family).
+Options --nbins 30 200 --y_min 8 60 --y_max 150 5000 --rescale_minimum 0 --pad 200 : histos shaped like the first challenge's
+    (fewer events, more bins), used to adapt the networks (see run_challenge.ps1).
 """
 import argparse
 import subprocess
@@ -47,6 +49,12 @@ def write_config(bumpgen, folder, args, functions):
                            percent_with_signal=float(args.pct_signal))
     if args.z_range:
         cfg["generate"]["z_range"] = list(args.z_range)
+    for key in ("nbins", "y_min", "y_max"):                     # e.g. histos shaped like the first challenge's
+        if getattr(args, key):
+            v = getattr(args, key)
+            cfg["functions"]["ranges"][key] = [int(x) for x in v] if key == "nbins" else [float(x) for x in v]
+    if args.rescale_minimum is not None:                       # Bump_Generation bends every curve down to 1 event by default
+        cfg["functions"]["rescale_minimum"] = float(args.rescale_minimum)
     path = folder / "config_bumpgen.yaml"
     with open(path, "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
@@ -103,6 +111,11 @@ def main():
     p.add_argument("--cores", type=int, default=4)
     p.add_argument("--pct_signal", type=float, default=0.5)
     p.add_argument("--z_range", type=float, nargs=2, default=None, help="default: Bump_Generation's (1 to 10)")
+    p.add_argument("--nbins", type=int, nargs=2, default=None, help="range of bin numbers [min, max); default: Bump_Generation's (30 to 100)")
+    p.add_argument("--y_min", type=float, nargs=2, default=None, help="range of the background content of the last bin")
+    p.add_argument("--y_max", type=float, nargs=2, default=None, help="range of the background content of the first bin")
+    p.add_argument("--rescale_minimum", type=float, default=None,
+                   help="minimum the curves are bent to (Bump_Generation: 1); 0 = off, so that --y_min is kept")
     p.add_argument("--without", nargs="*", default=[], help="background shapes to remove")
     p.add_argument("--only", nargs="*", default=[], help="keep only these shapes")
     p.add_argument("--pad", type=int, default=128)

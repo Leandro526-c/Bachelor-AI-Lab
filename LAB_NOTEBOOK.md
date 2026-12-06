@@ -64,6 +64,22 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 08:30 — Adapting the six judges to first-challenge-like histos (planned)
+- **Status:** in progress (code ready and tested on tiny networks; run by Leandro with `run_challenge.ps1`)
+- **Summary:** to see whether the networks' failure on the 100 histos of the first challenge (entry of 07:45) is only a matter of training data, three new stocks are generated with the official generator, set so that their histos look like the first challenge's (more bins, far fewer events). Each of the six judges starts from its best network and is fine-tuned on them, then the meta-judge is retrained and the 100 real histos are tested again.
+- **Why:** the 07:45 diagnosis was a domain shift. If the networks recover on these histos after adaptation, the failure came from the data they had seen, not from the method.
+- **Origin:** Leandro's question ("couldn't we generate similar histos with 197 bins with the code?"); plan proposed by Claude; Leandro chose to adapt all six judges rather than only J2 and J3.
+- **Method and parameters:**
+  - Generator settings, chosen from the 100 real histos (30–197 bins; first bin 201–4,354 events; last bin 11–51): `--nbins 30 200 --y_min 8 60 --y_max 150 5000`. `--rescale_minimum 0`: by default Bump_Generation bends every background down to 1 event at its minimum, which would override `--y_min` (seen in a test: median last bin 1.0 instead of ~35). `--pad 200` for the longer histos. Signal and Z range unchanged (Gaussian, 1 bin wide, Z from 1 to 10). Bump_Generation is not modified: only the settings file written next to each stock changes.
+  - Stocks: train 500,000 histos from 50,000 backgrounds (seed 21), selection 20,000 (seed 22), test 20,000 (seed 23). Smaller than the main stocks because fine-tuning needs less data than learning from scratch, and to finish within the day.
+  - Fine-tuning: one network per family, `--init models/J?_best.pt --finetune`, 15 rounds × 1,000 steps, output to `models_challenge/` (the original models are kept). J3 and J6 keep `--fresh_noise --n_selection 2000`. New option `--finetune`: forgets the saved model's selection score (measured on other data), so the first new round is saved.
+  - Transformers: the 128-entry position table is kept; bins beyond 128 reuse the last position, and the bin's fraction of the histo still gives its place (change of 07:45).
+  - Evaluation: `evaluate.py` on the new selection/test stocks (`results_challenge/`), then `compare_real.py` with the adapted models. The 100 real histos are used only in this last step; nothing is tuned on them.
+- **Rejected alternatives:** retraining from scratch (≈ 7 h per family, too long before Wednesday); adapting only J2 and J3 (proposed as the lighter option; Leandro preferred all six); tuning the generator settings on the 100 real histos' results (would make the final score optimistic).
+- **Risks:** the first challenge's background shapes and bump widths may differ from Bump_Generation's 11 families and 1-bin Gaussian; the adapted judges may then stay below the old scan's 92%.
+- **Test before the run (tiny networks, 1,540 histos per stock):** whole chain ran without errors; generated histos have 30–199 bins, first bin 430–4,800 events and last bin 10–57 (5th–95th percentiles), close to the real ones.
+- **Expected duration:** ≈ 30 min of generation, ≈ 3 h of fine-tuning, ≈ 5 min of evaluation.
+
 ### 2026-12-06 07:45 — Bonus: the networks fail on the 100 histos of the first challenge (out of distribution)
 - **Status:** kept as a negative result
 - **Summary:** on the 100 labelled histos of the first challenge, the networks and the meta-judge are about at chance level (meta-judge 52%), while the classical scans keep 80–84% and the old tuned likelihood scan had 92%. The meta-judge calls almost every histo a bump, including the 10 black-box histos (P(bump) between 0.97 and 1.00), so its black-box verdict must not be trusted.
