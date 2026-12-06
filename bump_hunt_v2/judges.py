@@ -72,10 +72,12 @@ def compute_judges(stock, models, batch=256, scans=True):
     return zs, times, bkg_j3
 
 
-def features(zs, mask, names):
-    """For each judge: max Z, position of the max (fraction of the histo), peak width; + agreement between judges."""
+def features(zs, mask, names, rich=False):
+    """For each judge: max Z, position of the max (fraction of the histo), peak width; + agreement between judges.
+    rich=True adds, for each judge, its Z at the jury's consensus position (median of the judges' peaks), and the
+    spread of the judges' peak positions: a judge whose own peak is elsewhere can still vouch for the consensus bump."""
     nb = mask.sum(1)
-    cols, argmaxes = [], []
+    cols, argmaxes, curves = [], [], []
     for n in names:
         z = np.where(mask, zs[n], -np.inf)
         zm = z.max(1)
@@ -84,8 +86,16 @@ def features(zs, mask, names):
         width = ((z > 0.5 * zm[:, None]) & near & mask).sum(1)
         cols += [zm, am / np.maximum(nb - 1, 1), width]
         argmaxes.append(am)
+        curves.append(np.where(mask, zs[n], 0.0))
     A = np.stack(argmaxes, 1)
     med = np.median(A, 1, keepdims=True)
     agreement = (np.abs(A - med) <= 2).sum(1)
     cols.append(agreement)
+    if rich:
+        c = np.round(med[:, 0]).astype(int)
+        rows = np.arange(len(c))
+        for z in curves:                                   # Z of each judge at the consensus bin (best of +-1 bin)
+            lo, hi = np.clip(c - 1, 0, None), np.minimum(c + 1, nb - 1)
+            cols.append(np.maximum.reduce([z[rows, lo], z[rows, c], z[rows, hi]]))
+        cols.append(A.std(1) / np.maximum(nb - 1, 1))
     return np.stack(cols, 1).astype(float)

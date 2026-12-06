@@ -55,7 +55,7 @@ def main():
     for csv_name, csv in (("100 histos of the first challenge", args.training), ("black box", args.black_box)):
         ids, s = read(csv)
         zs, _, _ = compute_judges(s, models)
-        X = features(zs, s["mask"], mj["names"])
+        X = features(zs, s["mask"], mj["names"], mj.get("rich", False))
         proba = mj["meta"].predict_proba(X)[:, 1]
         print(f"\n=== {csv_name} ===")
         if csv_name.startswith("100"):

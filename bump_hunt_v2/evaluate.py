@@ -7,6 +7,13 @@ Step 4: the meta-judge and the exam on simulations.
      It is always compared with the naive version: the average of the max Z.
   3. Thresholds are chosen on the SELECTION set; all final numbers come from the TEST set, seen only once.
 
+Meta-judge candidates (--meta auto, the default, picks the best by 5-fold cross-validation ON THE SELECTION SET,
+so the test set plays no part in the choice):
+  simple   : logistic regression on max Z, position, width of each judge + agreement (the original meta-judge)
+  rich     : same + each judge's Z at the jury's consensus position + spread of the peak positions
+  boosted  : gradient-boosted trees on the rich features (can learn "if J3 is sure, trust it; otherwise...")
+The simple meta-judge is always reported too, for comparison.
+
 Outputs: results/table.md, results/results.json, results/test_predictions.npz, figures/*.png
 
     python evaluate.py                       # best model of each family
@@ -18,7 +25,9 @@ import pickle
 from pathlib import Path
 
 import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -42,6 +51,7 @@ def main():
     p.add_argument("--n_max", type=int, default=None, help="limit the number of histos (quick tests)")
     p.add_argument("--out", default="results")
     p.add_argument("--figures", default="figures")
+    p.add_argument("--meta", choices=["auto", "simple", "rich", "boosted"], default="auto")
     args = p.parse_args()
 
     sel = load_stock(args.selection, args.n_max)
@@ -81,14 +91,39 @@ def main():
         )
 
     # ---------------- meta-judge ----------------
-    X_s, X_t = features(z_sel, m_s, names), features(z_test, m_t, names)
-    meta = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000))
-    meta.fit(X_s, lab_s)
-    p_s, p_t = meta.predict_proba(X_s)[:, 1], meta.predict_proba(X_t)[:, 1]
-    thr_meta, _ = best_threshold(p_s, lab_s)
-    res["meta_judge"] = dict(auc=auc(p_t, lab_t), accuracy=float(((p_t > thr_meta) == lab_t.astype(bool)).mean()),
-                             threshold=thr_meta, false_alarms=float((p_t > thr_meta)[~ok].mean()),
-                             bumps_found=float((p_t > thr_meta)[ok].mean()))
+    logistic = lambda: make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000))
+    candidates = {
+        "simple": (False, logistic),
+        "rich": (True, logistic),
+        "boosted": (True, lambda: HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
+                                                                 l2_regularization=1.0, early_stopping=True,
+                                                                 random_state=0)),
+    }
+    X = {rich: (features(z_sel, m_s, names, rich), features(z_test, m_t, names, rich)) for rich in (False, True)}
+    cv_auc = {}
+    for k, (rich, make) in candidates.items():
+        if args.meta in ("auto", k) or k == "simple":
+            cv_auc[k] = float(cross_val_score(make(), X[rich][0], lab_s, cv=5, scoring="roc_auc").mean())
+    chosen = max(cv_auc, key=cv_auc.get) if args.meta == "auto" else args.meta
+    print("Meta-judge, cross-validated AUC on the selection set: "
+          + ", ".join(f"{k} {v:.4f}" for k, v in cv_auc.items()) + f"  -> {chosen}")
+
+    def fit_and_score(kind):
+        rich, make = candidates[kind]
+        m = make().fit(X[rich][0], lab_s)
+        ps, pt = m.predict_proba(X[rich][0])[:, 1], m.predict_proba(X[rich][1])[:, 1]
+        thr, _ = best_threshold(ps, lab_s)
+        r = dict(auc=auc(pt, lab_t), accuracy=float(((pt > thr) == lab_t.astype(bool)).mean()), threshold=thr,
+                 false_alarms=float((pt > thr)[~ok].mean()), bumps_found=float((pt > thr)[ok].mean()),
+                 kind=kind, cv_auc_selection=cv_auc[kind])
+        return m, pt, thr, r
+
+    meta, p_t, thr_meta, res["meta_judge"] = fit_and_score(chosen)
+    rich_meta = candidates[chosen][0]
+    if chosen != "simple":
+        meta_simple, _, _, res["meta_judge_simple"] = fit_and_score("simple")
+    else:
+        meta_simple = meta
     avg_s = np.mean([z_max(z_sel[n], m_s) for n in names], 0)
     avg_t = np.mean([z_max(z_test[n], m_t) for n in names], 0)
     thr_avg, _ = best_threshold(avg_s, lab_s)
@@ -96,7 +131,7 @@ def main():
                                  threshold=thr_avg, false_alarms=float((avg_t > thr_avg)[~ok].mean()),
                                  bumps_found=float((avg_t > thr_avg)[ok].mean()))
     feature_names = [f"{n}:{k}" for n in names for k in ("Zmax", "position", "width")] + ["agreement"]
-    weights = dict(zip(feature_names, meta[-1].coef_[0].round(3).tolist()))
+    weights = dict(zip(feature_names, meta_simple[-1].coef_[0].round(3).tolist()))   # the simple meta-judge's weights
 
     # ---------------- per background family ----------------
     per_family = {}
@@ -124,11 +159,14 @@ def main():
         ms = f"{r['ms_per_histo']:.2f}" if "ms_per_histo" in r and r["ms_per_histo"] == r["ms_per_histo"] else "—"
         lines.append(f"| {n} | {r['auc']:.3f} | {r['accuracy']:.1%} | {r['bumps_found']:.1%} | {r['false_alarms']:.1%} | {ez} | {ms} |")
     table = "\n".join(lines)
-    (out / "table.md").write_text(table + "\n\nMeta-judge weights (standardized features):\n\n" +
+    (out / "table.md").write_text(table + f"\n\nMeta-judge: {chosen} (cross-validated AUC on the selection set: "
+                                  + ", ".join(f"{k} {v:.4f}" for k, v in cv_auc.items()) + ")\n"
+                                  "\nWeights of the simple meta-judge (standardized features):\n\n" +
                                   "\n".join(f"- {k}: {v}" for k, v in weights.items()) + "\n")
     print(table)
     with open(out / "meta_judge.pkl", "wb") as f:
-        pickle.dump(dict(meta=meta, names=names, threshold_meta=thr_meta, thresholds={n: res[n]["threshold"] for n in names}), f)
+        pickle.dump(dict(meta=meta, rich=rich_meta, kind=chosen, names=names, threshold_meta=thr_meta,
+                         thresholds={n: res[n]["threshold"] for n in names}), f)
     np.savez_compressed(out / "test_predictions.npz", **{f"z_{n}": z_test[n] for n in names}, p_meta=p_t,
                         bkg_j3=bkg_j3 if bkg_j3 is not None else np.zeros(1))
 
