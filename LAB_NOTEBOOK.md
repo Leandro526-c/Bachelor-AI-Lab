@@ -64,6 +64,28 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 11:10 — Old scan vs adapted meta-judge on 5,000 first-challenge-like histos: the meta-judge is clearly better
+- **Status:** kept
+- **Summary:** on its own kind of data (simulated histos shaped like the first challenge's), the old likelihood scan reaches AUC 0.852 and 81.8% accuracy; the adapted meta-judge reaches **0.903 and 85.6%**, with false alarms more than halved (4.0% against 9.7%). With 5,000 histos, the difference is far beyond chance, unlike the 94% vs 92% on the 100 real histos.
+- **Why:** the comparison on the 100 real histos (entry of 10:55) could not separate the two methods (±2.4 points). The old scan had so far only been compared on Bump_Generation's default histos, which are not the kind it was built for (entry of 07:35).
+- **Origin:** Leandro asked whether the meta-judge is really better; test proposed by Claude.
+- **Method:** `old_scan.py stocks/challenge_test.npz --n 5000 --cores 12`, then `evaluate.py` on the challenge-style stocks with `models_challenge/`; same random subset of 5,000 test histos for every method; each judge keeps the threshold chosen on the selection set, the old scan keeps its original rule (Z > 3.5).
+- **Results (5,000 histos):**
+
+| Method | AUC | Accuracy | Bumps found | False alarms |
+| --- | --- | --- | --- | --- |
+| Old scan (Z > 3.5) | 0.852 | 81.8% | 73.3% | 9.7% |
+| S_poly / S_gp | 0.836 / 0.768 | 79.1% / 74.0% | 64.3% / 58.9% | 6.1% / 10.9% |
+| Networks J1–J6 | 0.893–0.902 | 84.3–85.3% | 74.9–76.9% | 4.5–7.0% |
+| **Meta-judge** | **0.903** | **85.6%** | 75.2% | **4.0%** |
+| Oracle | 0.922 | 87.0% | 78.4% | 4.5% |
+
+- **Conclusions:**
+  - On the old scan's own ground, the meta-judge gains 3.8 points of accuracy; the statistical uncertainty of each accuracy on 5,000 histos is ≈ 0.5 point, so the gain is significant.
+  - The meta-judge closes ≈ 70% of the gap between the old scan and the theoretical limit (AUC 0.852 → 0.903, limit 0.922).
+  - Main practical gain: false alarms go from 9.7% to 4.0% while finding slightly more bumps.
+  - The old scan is the best of the classical methods here, above our own S_poly and S_gp.
+
 ### 2026-12-06 10:55 — Adapted judges: 94% on the 100 histos of the first challenge (old scan 92%)
 - **Status:** kept
 - **Summary:** after fine-tuning on first-challenge-like simulations (entry of 08:30), every network recovers: on the 100 real labelled histos the meta-judge goes from 52% to **94%**, and five of the six networks reach 92–93%, at the level of the old likelihood scan (92%) that had been tuned specifically for these data. Nothing was tuned on the 100 histos.
