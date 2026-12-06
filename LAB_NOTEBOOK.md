@@ -64,6 +64,15 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-06 07:45 — Bonus: the networks fail on the 100 histos of the first challenge (out of distribution)
+- **Status:** kept as a negative result
+- **Summary:** on the 100 labelled histos of the first challenge, the networks and the meta-judge are about at chance level (meta-judge 52%), while the classical scans keep 80–84% and the old tuned likelihood scan had 92%. The meta-judge calls almost every histo a bump, including the 10 black-box histos (P(bump) between 0.97 and 1.00), so its black-box verdict must not be trusted.
+- **Origin:** planned bonus step (`compare_real.py`); the professor had said these histos are now secondary.
+- **Fix needed first:** the run crashed (CUDA index error): the transformers' position table has 128 entries, but these histos have up to 197 bins and the script padded them to 256. Positions beyond the table now reuse the last learned one, and the script pads to the longest histo (commit 827e169). No change for histos of 128 bins or fewer, so the test-set results are unchanged.
+- **Results (accuracy on the 100 histos, 50 with a bump):** J1 67%, J2 58%, J3 53%, J4 54%, J5 51%, J6 51%, S_poly 84%, S_gp 80%, meta-judge 52%; old likelihood scan 92% (first challenge).
+- **Conclusions:** a domain-shift failure. The networks learned on Bump_Generation histos (30–99 bins, backgrounds up to 10⁶ events per bin), whereas these histos have up to 197 bins and at most 200–4,400 events per bin. Out of their training range they over-react and see bumps everywhere. The classical scans, which learn nothing, transfer better. The networks' advantage holds only on the kind of data they were trained on, which is the reason the comparison is made on Bump_Generation.
+- **Rejected for now:** retraining or fine-tuning on simulated histos resembling the first challenge; possible before Wednesday but a sizeable extra step, left to Leandro's decision.
+
 ### 2026-12-06 07:35 — Final exam on the test set: meta-judge AUC 0.893, old scan 0.592
 - **Status:** kept (main result of the project)
 - **Summary:** the six networks, the two classical scans and the meta-judge were evaluated once on the 49,933 test histos, never used before. The meta-judge (logistic regression on the judges' outputs) reaches **AUC 0.893 and 84.1% accuracy**, above every single judge (best 0.885) and far above the scan of the first challenge (0.592 on a common subset of 5,000 histos). The theoretical limit (oracle, true background) is 0.925.
