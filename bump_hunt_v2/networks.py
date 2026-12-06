@@ -106,7 +106,10 @@ class Transformer(nn.Module):
         i = torch.arange(N, device=x.device)
         L = mask.sum(1, keepdim=True).clamp(min=2).to(x.dtype)
         frac = (i[None, :].to(x.dtype) / (L - 1)).clamp(0, 1).unsqueeze(-1)
-        h = h + self.position(i)[None] + self.fraction(frac)
+        # Bins beyond the embedding table (histos longer than max_bins, e.g. the first challenge's, up to 197 bins)
+        # reuse the last learned position; the fraction still tells where they are. No effect for N <= max_bins.
+        pos = self.position(i.clamp(max=self.position.num_embeddings - 1))
+        h = h + pos[None] + self.fraction(frac)
         h = self.norm(self.layers(h, src_key_padding_mask=~mask))
         o = self.head(h)                                                               # (B, N, 2)
         per_bin = o[..., 0] * mask

@@ -18,10 +18,11 @@ from add_backgrounds import gp_one_histo
 from judges import compute_judges, features, load_models
 
 
-def read(csv, pad=256):
+def read(csv):
     df = pd.read_csv(csv)
     ids = list(dict.fromkeys(df["hist_id"]))
     M = len(ids)
+    pad = int(df.groupby("hist_id").size().max())     # padding to the longest histo, not to a fixed size
     counts = np.zeros((M, pad), np.float32)
     mask = np.zeros((M, pad), bool)
     label = np.zeros(M, np.int8)
