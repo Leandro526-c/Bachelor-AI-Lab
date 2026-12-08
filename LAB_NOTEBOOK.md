@@ -64,6 +64,27 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-08 08:10 — Populations on challenge-style histos and richer meta-judge: no significant gain
+- **Status:** kept as a negative result (final numbers = this entry)
+- **Summary:** the populations of J4, J3 and J2 on first-challenge-like histos (16 networks, 12 to 14 rounds) improved each judge by only 0.001 to 0.0035 of selection AUC, and the richer meta-judges (extra features, gradient-boosted trees) were not better than the simple one, so the simple logistic meta-judge was kept. Final figures are practically identical to those of 6 December (entry of 11:10): the earlier fine-tuning had already captured nearly all the gain.
+- **Origin:** Leandro asked whether it could be better (continue training, other ideas); plan proposed by Claude (tracks 1 and 2), chosen by Leandro.
+- **Method and parameters:**
+  - `run_challenge_pop.ps1`: population of 16 networks started from each adapted network (`--init models_challenge/J?_best.pt`), 12 rounds × 1,000 steps, J4 then J3 then J2. 12 rounds instead of 40 because each round takes 30–40 min on these longer histos and the deadline is Wednesday.
+  - Meta-judge candidates, chosen by 5-fold cross-validation on the selection set only (the test set plays no part): simple (original), rich (adds each judge's Z at the jury's consensus position and the spread of peak positions), boosted (gradient-boosted trees on the rich features).
+  - Incidents: a Windows restart on 6 December at ≈ 19:08 stopped J4 after round 1; `--resume` then failed once on a CUDA random-generator state (fixed, commit 5b33ab5); after a manual restart J3 was counted to 14 rounds instead of 12 (the script counted the rounds already written in the log); `run_challenge_pop.ps1` was made restart-safe (commit ad43351).
+- **Results:**
+  - Selection AUC (before → after): J2 0.8978 → 0.8997 (12 rounds, 2 h), J3 0.8932 → 0.8967 (14 rounds, 8 h 14), J4 0.9004 → 0.9013 (12 rounds, 6 h 25).
+  - Meta-judge, cross-validated AUC on the selection set: simple 0.9020, rich 0.9020, boosted 0.9011, so the simple one was kept.
+  - Challenge-style test set (20,003 histos): meta-judge AUC **0.904**, 85.6% accuracy, 5.4% false alarms (6 December: 0.903, 85.5%, 4.1%); best single judges J2/J4 0.902; oracle 0.921.
+  - On 5,000 histos: old scan AUC 0.852, 81.8% accuracy, 9.7% false alarms; meta-judge 0.904, 85.4%, 5.7%.
+  - 100 real histos: meta-judge 93% (J1 93, J2 92, J3 93, J4 92, J5 89, J6 93; S_poly 76, S_gp 81; old scan 92%). On 6 December it was 94%: one histo of difference, within the noise.
+  - Black box (10 histos), unchanged: bumps in 003 (P 1.00), 004 (0.99) and 006 (0.73); the other seven between 0.06 and 0.36.
+- **Conclusions:**
+  - These extra steps bring nothing measurable: the differences (≤ 0.003 AUC, one histo out of 100) are below the noise. The adapted judges were already close to the theoretical limit on these histos (AUC 0.902 against 0.921).
+  - Which version to quote? The most recent run is the more complete one (populations, meta-judge chosen by cross-validation); since both are equal within noise, the 94% of 6 December must not be preferred just because it is higher. Presentation: "93–94% on the 100 histos (old scan 92%), AUC 0.904 against 0.852 on 5,000 histos of the same kind".
+  - The remaining gap to the limit (0.017) would need better information, not more training: the networks make the same errors as the oracle on the faintest bumps (Z < 2), which are nearly invisible in a single histo.
+- **Next steps:** presentation on Wednesday 9 December. Nothing more to train.
+
 ### 2026-12-06 11:10 — Old scan vs adapted meta-judge on 5,000 first-challenge-like histos: the meta-judge is clearly better
 - **Status:** kept
 - **Summary:** on its own kind of data (simulated histos shaped like the first challenge's), the old likelihood scan reaches AUC 0.852 and 81.8% accuracy; the adapted meta-judge reaches **0.903 and 85.6%**, with false alarms more than halved (4.0% against 9.7%). With 5,000 histos, the difference is far beyond chance, unlike the 94% vs 92% on the 100 real histos.
