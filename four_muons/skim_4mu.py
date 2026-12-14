@@ -44,8 +44,9 @@ def file_list(record):
     return meta["title"], out
 
 
-def good_lumi_mask(cache="good_lumis_2016_muonphys.json"):
-    """Certified luminosity sections; cached next to the script so that a reruns do not depend on the portal."""
+def good_lumi_mask(cache=str(Path(__file__).with_name("good_lumis_2016_muonphys.json"))):
+    """Certified luminosity sections. A copy of record 14221 (SHA-256 of the compact JSON 1ce5caa1...e71127) is kept next
+    to this script; the portal is only asked if that file is missing."""
     if Path(cache).exists():
         cert = json.load(open(cache))
     else:

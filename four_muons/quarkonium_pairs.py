@@ -37,23 +37,31 @@ def mass(p):
     return np.sqrt(np.maximum(p[..., 0] ** 2 - p[..., 1] ** 2 - p[..., 2] ** 2 - p[..., 3] ** 2, 0))
 
 
-def load(skims, trigger):
-    events = []
-    info = []
+def iter_events(skims, trigger):
+    """Yields (event dict, file info). One file at a time, arrays decompressed once, and a vectorized pre-selection
+    (>= 4 good muons) so that the Python loop only runs on a small fraction of the events."""
     for f in sorted(Path(skims).glob("*.npz")):
         d = np.load(f)
         meta = json.loads(str(d["info"]))
-        info.append(meta)
         if meta["events_kept"] == 0:
+            yield None, meta
             continue
         n = d["nMuon"].astype(int)
         off = np.concatenate([[0], np.cumsum(n)])
-        trig_ok = d[trigger].astype(bool) if trigger and trigger in d.files else np.ones(len(n), bool)
-        for i in np.where(trig_ok)[0]:
+        mu = {k[5:]: d[k] for k in d.files if k.startswith("Muon_")}
+        good = (mu["softId"] > 0) & (mu["pt"] > 2) & (np.abs(mu["eta"]) < 2.4) & (np.abs(mu["dxy"]) < 0.3) & (np.abs(mu["dz"]) < 20)
+        ngood = np.add.reduceat(good.astype(int), off[:-1])
+        ok = ngood >= 4
+        if trigger and trigger in d.files:
+            ok &= d[trigger].astype(bool)
+        run, lumi, event = d["run"], d["luminosityBlock"], d["event"]
+        counted = False
+        for i in np.where(ok)[0]:
             s = slice(off[i], off[i + 1])
-            events.append(dict(run=int(d["run"][i]), lumi=int(d["luminosityBlock"][i]), event=int(d["event"][i]),
-                               mu={k[5:]: d[k][s] for k in d.files if k.startswith("Muon_")}))
-    return events, info
+            yield dict(run=int(run[i]), lumi=int(lumi[i]), event=int(event[i]), mu={k: v[s] for k, v in mu.items()}), (None if counted else meta)
+            counted = True
+        if not counted:
+            yield None, meta
 
 
 def best_pair(ev, win1, win2, m1, m2):
@@ -96,9 +104,13 @@ def main():
     out = Path(args.out)
     out.mkdir(exist_ok=True)
 
-    events, info = load(args.skims, args.trigger)
-    jj, ju = [], []
-    for ev in events:
+    jj, ju, info, n_events = [], [], [], 0
+    for ev, meta in iter_events(args.skims, args.trigger):
+        if meta is not None:
+            info.append(meta)
+        if ev is None:
+            continue
+        n_events += 1
         b = best_pair(ev, JPSI_WIN, JPSI_WIN, M_JPSI, M_JPSI)
         if b:
             jj.append((ev["run"], ev["lumi"], ev["event"], b[1], b[2], b[3]))
@@ -110,7 +122,7 @@ def main():
     np.savetxt(out / "jpsi_jpsi.csv", jj, delimiter=",", header=header, comments="", fmt=["%d", "%d", "%d", "%.5f", "%.5f", "%.5f"])
     summary = dict(files=len(info), events_read=sum(i["events_read"] for i in info),
                    events_good_lumi=sum(i["events_good_lumi"] for i in info),
-                   events_4mu=sum(i["events_kept"] for i in info), events_after_trigger=len(events),
+                   events_4mu=sum(i["events_kept"] for i in info), events_with_4_good_muons_and_trigger=n_events,
                    trigger=args.trigger, jpsi_jpsi_candidates=len(jj), jpsi_upsilon_candidates=len(ju),
                    jpsi_upsilon_unblinded=bool(args.unblind))
     if args.unblind:
