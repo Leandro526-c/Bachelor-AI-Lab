@@ -64,6 +64,17 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-14 22:05 — Literature map: which predicted hadrons are still unseen, and which gap public data can reach
+- **Status:** exploration (no data analysed yet)
+- **Summary:** a first map of the hadrons found at the LHC (88 so far) and of those predicted by the Standard Model but not yet seen, with what the public CMS data could reach. The most promising gap found: nobody seems to have published a search for resonances in the J/psi + Upsilon mass spectrum (4 muons), a region where bc b̄c̄ tetraquarks are predicted. Details and sources in `research/hadron_map.md`.
+- **Why:** Leandro asked whether public data could hide a particle "that was there but nobody noticed", even one predicted by the Standard Model. Predicted but unobserved hadrons are the realistic version of that question, more than new physics.
+- **Origin:** Leandro's question (21:06); map made by Claude, at Leandro's request to let Claude do the searching while he sets the direction (21:13). Leandro also asked why only muon channels (21:13): the map covers all channels and marks which ones CMS public data can reach.
+- **Method:** web search of the LHC hadron list (Koppenburg), recent reviews and papers (2023–2026), CMS Open Data documentation.
+- **Results:** CMS/ATLAS discoveries are almost all in muon channels (no pion/kaon identification). Unseen predicted families: doubly heavy baryons with a b quark, triply heavy baryons (out of reach), fully bottom tetraquarks (already searched by CMS with 2016 data, which is the same data as the open data), bc b̄c̄ tetraquarks (J/psi Upsilon: no published resonance search found; LHCb observed J/psi + Upsilon production in 2023 with 4 fb⁻¹). CMS 2016 open data (about half of 2016) exists in NanoAOD, which contains muons.
+- **Rejected alternatives:** fully bottom tetraquarks in Upsilon mu mu (CMS already searched the same 2016 data); doubly heavy b baryons (need hadron identification, LHCb territory); hadronic-only channels (rarely triggered, no particle identification in CMS).
+- **Conclusions:** the J/psi Upsilon spectrum is a candidate open question reachable with public data; few events are expected, so the likely outcome is a first look or an upper limit. Several facts are still marked "to verify" in the map. A paper co-signed by T. Golling (Geneva) predicts these states: the professor must be asked first whether his group already plans this search.
+- **Next steps:** professor's opinion; warm-up = rebuild the J/psi J/psi spectrum from 2016 NanoAOD and check the known structures; then the J/psi Upsilon spectrum, blind.
+
 ### 2026-12-14 21:25 — Teaching the judges backgrounds that rise (turn-on), to remove the false alarms seen on real data
 - **Status:** in progress (code ready; training to run on the compute PC)
 - **Summary:** on the real CMS spectrum the judges took the rising part of the background for bumps. We now add, on top of the simulated histos, backgrounds that rise before they fall, and fine-tune the six judges on them. Then the real-data test of 20:55 is redone unchanged, to see whether the false alarms disappear without losing the gain on the Z.
