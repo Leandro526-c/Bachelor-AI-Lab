@@ -34,6 +34,12 @@ EVENT_FIELDS = ["run", "luminosityBlock", "event", "PV_npvs"]
 TRIGGER = re.compile(r"^HLT_(Dimuon|Trimuon|Mu\d+_.*(Jpsi|Upsilon|TkMu)|.*Jpsi|.*Upsilon|.*Quarkonium)")
 
 
+def file_list_bundled(path):
+    """The 38 MuOnia 2016 files (records 30527, 30560), listed in muonia2016_files.txt (the portal API sometimes does not answer)."""
+    paths = [l.strip() for l in open(path) if l.strip()]
+    return "bundled list", [(PORTAL + p, 0) for p in paths]
+
+
 def file_list(record):
     meta = requests.get(f"{PORTAL}/api/records/{record}", headers={"Accept": "application/json"}, timeout=60).json()["metadata"]
     out = []
@@ -139,10 +145,15 @@ def main():
     out_dir.mkdir(exist_ok=True)
     mask = good_lumi_mask()
     files = []
-    for rec in args.records:
-        title, fl = file_list(rec)
-        print(f"record {rec}: {title}, {len(fl)} files, {sum(s for _, s in fl) / 1e9:.1f} GB")
-        files += fl
+    bundled = Path(__file__).with_name("muonia2016_files.txt")
+    if bundled.exists() and args.records == ["30527", "30560"]:
+        title, files = file_list_bundled(bundled)
+        print(f"{title}: {len(files)} files (MuOnia 2016 G and H, 54 GB)")
+    else:
+        for rec in args.records:
+            title, fl = file_list(rec)
+            print(f"record {rec}: {title}, {len(fl)} files, {sum(s for _, s in fl) / 1e9:.1f} GB")
+            files += fl
     files = files[:args.max_files] if args.max_files else files
     t0 = time.time()
     with ThreadPoolExecutor(args.workers) as ex:
