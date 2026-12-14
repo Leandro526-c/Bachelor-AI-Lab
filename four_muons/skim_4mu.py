@@ -44,8 +44,21 @@ def file_list(record):
     return meta["title"], out
 
 
-def good_lumi_mask():
-    cert = requests.get(GOOD_LUMIS, timeout=60).json()
+def good_lumi_mask(cache="good_lumis_2016_muonphys.json"):
+    """Certified luminosity sections; cached next to the script so that a reruns do not depend on the portal."""
+    if Path(cache).exists():
+        cert = json.load(open(cache))
+    else:
+        for attempt in range(5):
+            r = requests.get(GOOD_LUMIS, timeout=60)
+            try:
+                cert = r.json()
+                break
+            except ValueError:
+                time.sleep(10 * (attempt + 1))
+        else:
+            raise SystemExit("The portal did not return the certified-lumi list (not JSON). Wait a few minutes and rerun.")
+        json.dump(cert, open(cache, "w"))
     return {int(run): [tuple(r) for r in ranges] for run, ranges in cert.items()}
 
 
