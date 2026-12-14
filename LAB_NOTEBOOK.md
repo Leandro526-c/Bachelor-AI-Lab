@@ -64,6 +64,20 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-14 22:25 — 4-muon programme, step 1: skim of CMS 2016 Open Data and J/psi pair spectrum (code ready, J/psi Upsilon kept blind)
+- **Status:** in progress (code tested on simulated muons; the real run is on the compute PC)
+- **Summary:** first step towards the J/psi + Upsilon search of the map (entry of 22:05): read the real CMS 2016 data, keep the events with at least 4 muons, and rebuild the J/psi J/psi mass spectrum, where CMS already observed structures near 6.6, 6.9 and 7.1 GeV. Seeing them again checks the whole chain before looking at the unknown. The J/psi Upsilon spectrum is only counted, not looked at.
+- **Why:** a warm-up with a known answer; Leandro asked whether J/psi J/psi was already observed (yes: it is the reference, the target is J/psi Upsilon).
+- **Origin:** Claude's proposal, accepted by Leandro ("ok go", 21:43). Leandro confirmed that T. Golling, co-author of the bc b̄c̄ prediction, is the professor of his bachelor research group (21:41).
+- **Data:** CMS Open Data, MuOnia primary dataset, 2016 runs G and H, NanoAOD (records 30527 and 30560, 38 files, 54.2 GB); luminosity sections certified for muon physics (record 14221). MuOnia first because it is the stream of the quarkonium triggers; DoubleMuon (88 GB) and Charmonium (93 GB) can be added later.
+- **Method and parameters:**
+  - `four_muons/skim_4mu.py`: reads each file over HTTP from opendata.cern.ch (only the needed branches are transferred; full download as fallback), applies the certified-luminosity mask, keeps events with ≥ 4 muons, stores muon variables, event numbers and quarkonium trigger bits in one small file per input file; restart-safe.
+  - `four_muons/quarkonium_pairs.py`: soft-ID muons with pT > 2 GeV, |eta| < 2.4, |dxy| < 0.3 cm, |dz| < 20 cm; J/psi = opposite-charge pair in 2.95–3.25 GeV; Upsilon(1S,2S,3S) = 8.9–10.6 GeV; two candidates from 4 different muons with |dz_i − dz_j| < 0.3 cm (substitute for the 4-muon vertex fit that NanoAOD does not provide); one combination per event (closest to the nominal masses); pair mass = m(4μ) − m(μμ)1 − m(μμ)2 + m1(PDG) + m2(PDG), to remove most of the dimuon resolution. Trigger requirement optional. These cuts follow the published CMS di-J/psi selection in spirit; they are simplified and will be compared with it.
+  - Blinding: the J/psi Upsilon masses are written only with `--unblind`, to be used only after the J/psi Upsilon analysis choices are written in this notebook.
+- **Checks:** on a simulated NanoAOD-like file (500 events with a J/psi and an Upsilon decaying to muons, 500 with 2 muons in an uncertified luminosity section): the mask removed the 500 bad events, the 4-muon selection kept 500, the dimuon masses come out at 3.0969 and 9.4603 GeV on average (exact by construction), blinding works (no J/psi Upsilon file without `--unblind`).
+- **Rejected alternatives:** downloading the 54 GB first (HTTP partial reading transfers far less); MiniAOD (has tracks and vertices but is many times larger; not needed for 4 muons); starting with all three streams (235 GB) before checking that the chain works.
+- **Next steps:** Leandro runs the skim on the compute PC (test on 1 file, then all), then `quarkonium_pairs.py`; compare the J/psi J/psi spectrum with the CMS publication.
+
 ### 2026-12-14 22:05 — Literature map: which predicted hadrons are still unseen, and which gap public data can reach
 - **Status:** exploration (no data analysed yet)
 - **Summary:** a first map of the hadrons found at the LHC (88 so far) and of those predicted by the Standard Model but not yet seen, with what the public CMS data could reach. The most promising gap found: nobody seems to have published a search for resonances in the J/psi + Upsilon mass spectrum (4 muons), a region where bc b̄c̄ tetraquarks are predicted. Details and sources in `research/hadron_map.md`.
