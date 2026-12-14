@@ -64,6 +64,17 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-14 23:00 — 4-muon warm-up on real data: the known J/psi J/psi structures are NOT visible in this subset (inconclusive, not a failure of the chain)
+- **Status:** kept as an inconclusive result
+- **Summary:** the skim of the 38 MuOnia 2016 files and the J/psi pair construction ran on real data. We find 1,333 J/psi J/psi candidates, but only about 120 of them in the 6–9 GeV window where CMS reported X(6600), X(6900) and X(7100), and no clear structure there. The warm-up therefore cannot show that the chain reproduces known structures with this data set; it neither confirms nor contradicts it.
+- **Why:** step 1 of the plan of 21:25: check the chain on a known answer before looking at J/psi Upsilon.
+- **Origin:** Claude's plan, run by Leandro on the compute PC.
+- **Data and method:** as in the entry of 21:25 (38 files, 73.4 million events read, 73.2 million in certified luminosity sections, 2.07 million with ≥ 4 muons, 815,921 with ≥ 4 good muons). No trigger requirement (all MuOnia triggers).
+- **Results:** 1,333 J/psi J/psi candidates (median pair mass 21.7 GeV: most pairs are far above the structures); in 6.0–9.0 GeV bins of 100 MeV hold 0 to 10 pairs each (about 125 in total), no peak at 6.55, 6.9 or 7.17 GeV beyond fluctuations of a few pairs. 4,703 J/psi Upsilon candidates (not looked at, only counted; this includes combinatorial background).
+- **Why the structures are not seen (hypotheses, not yet tested):** this is roughly 16 fb⁻¹ of the 2016 data against about 135 fb⁻¹ of Run 2 in the CMS publication (my estimate, to verify), the CMS analysis used a dedicated trigger and a 4-muon vertex fit that NanoAOD cannot reproduce, and our selection is looser, so more background per signal event.
+- **Conclusions:** (1) the chain runs end to end on real data at a reasonable speed (skim ≈ 30 min, pairs a few minutes); (2) a statistical test of the known structures is not possible with this subset; (3) the J/psi Upsilon production cross-section is far smaller than that of J/psi pairs, so the same limitation applies even more strongly: with MuOnia 2016 G+H alone, a tetraquark of the size of the fully charmed ones would not be visible. A realistic outcome of the J/psi Upsilon search is therefore an upper limit, or nothing.
+- **Next steps (proposals, not started):** (a) sanity check that does not unblind the J/psi Upsilon mass: count Upsilon(1S) candidates in events that contain a J/psi, to see whether the associated production that LHCb observed (arXiv:2305.15580) is visible in our selection; (b) add the DoubleMuon (88 GB) and Charmonium (93 GB) streams to multiply the statistics, after checking overlaps between streams (an event can be in several); (c) discuss with the professor whether this is still the best use of the open data.
+
 ### 2026-12-14 22:25 — 4-muon programme, step 1: skim of CMS 2016 Open Data and J/psi pair spectrum (code ready, J/psi Upsilon kept blind)
 - **Status:** in progress (code tested on simulated muons; the real run is on the compute PC)
 - **Summary:** first step towards the J/psi + Upsilon search of the map (entry of 22:05): read the real CMS 2016 data, keep the events with at least 4 muons, and rebuild the J/psi J/psi mass spectrum, where CMS already observed structures near 6.6, 6.9 and 7.1 GeV. Seeing them again checks the whole chain before looking at the unknown. The J/psi Upsilon spectrum is only counted, not looked at.
