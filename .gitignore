@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+four_muons/skims/
+four_muons/results/
