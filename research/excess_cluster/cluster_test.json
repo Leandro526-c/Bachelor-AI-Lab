@@ -1,0 +1,107 @@
+{
+ "n_analyses": 13,
+ "toys": 200000,
+ "seed": 1,
+ "results": [
+  {
+   "prior": "log",
+   "half_width": 0.05,
+   "observed_max": 3,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 2.711375,
+   "p_value": 0.58994,
+   "z_one_sided": -0.22739063726824105
+  },
+  {
+   "prior": "log",
+   "half_width": 0.1,
+   "observed_max": 5,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HDBS-2020-12 @ 27.0",
+    "HMBS-2024-26 @ 25.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 3.53251,
+   "p_value": 0.10875,
+   "z_one_sided": 1.2332030975855144
+  },
+  {
+   "prior": "log",
+   "half_width": 0.15,
+   "observed_max": 5,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HDBS-2020-12 @ 27.0",
+    "HMBS-2024-26 @ 25.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 4.17642,
+   "p_value": 0.312155,
+   "z_one_sided": 0.48975115280657366
+  },
+  {
+   "prior": "linear",
+   "half_width": 0.05,
+   "observed_max": 3,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 3.233815,
+   "p_value": 0.843945,
+   "z_one_sided": -1.0108045186294472
+  },
+  {
+   "prior": "linear",
+   "half_width": 0.1,
+   "observed_max": 5,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HDBS-2020-12 @ 27.0",
+    "HMBS-2024-26 @ 25.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 4.329055,
+   "p_value": 0.37938,
+   "z_one_sided": 0.3071095354054884
+  },
+  {
+   "prior": "linear",
+   "half_width": 0.15,
+   "observed_max": 5,
+   "members": [
+    "HIG-16-017 (8 TeV) @ 28.0",
+    "HDBS-2018-55 (139/fb) @ 28.0",
+    "HDBS-2020-12 @ 27.0",
+    "HMBS-2024-26 @ 25.0",
+    "HMBS-2024-46 @ 30.0"
+   ],
+   "toy_mean_max": 5.21406,
+   "p_value": 0.71372,
+   "z_one_sided": -0.5642852765002607
+  }
+ ],
+ "without_cms_28": {
+  "observed_max": 4,
+  "p_value": 0.341935,
+  "members": [
+   "HDBS-2018-55 (139/fb) @ 28.0",
+   "HDBS-2020-12 @ 27.0",
+   "HMBS-2024-26 @ 25.0",
+   "HMBS-2024-46 @ 30.0"
+  ]
+ },
+ "weighted_sum_z_log_10pct": {
+  "observed": 13.930000000000001,
+  "p_value": 0.114275
+ }
+}
