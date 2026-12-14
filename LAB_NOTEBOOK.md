@@ -64,6 +64,26 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-14 19:55 — New exploration, scoping: an independent test of a claimed Kaluza-Klein graviton "comb" in public LHC spectra
+- **Status:** exploration (proposal, waiting for Leandro's choice and the professor's agreement; no code yet)
+- **Summary:** before starting a new research direction, we checked the recent literature to find a precise, open and checkable question where the bump detector of this project could be useful on real data. The best candidate found: two theorists claim that several small LHC excesses (≈ 380, 700, 1000, 1300 GeV) form the tower of Kaluza-Klein graviton masses predicted by the Randall-Sundrum extra-dimension model, but nobody has computed how likely such a pattern is by chance once one accounts for searching everywhere. This entry records the check and the proposed plan.
+- **Why:** Leandro wants to use the detector on real data to answer a precise open question, with several independent checks, and to stay honest about the level of the result.
+- **Origin:** Leandro's request (research goals and candidate directions written in another conversation); literature check and plan proposed by Claude.
+- **Method:** web search and reading of the abstracts / main text of the papers below (14 December 2026).
+- **Data:** none yet.
+- **Results (literature):**
+  - Le Yaouanc & Richard, arXiv:2610.05889 (Oct. 2026) and arXiv:2610.31458 (Nov. 2026): claim graviton candidates near 380, 700, 1000 and 1322 GeV, with masses "proportional to the zeros of J1". Check: the zeros of J1 are 3.832, 7.016, 10.174, 13.324, so a 380 GeV first mode predicts 696, 1009 and 1321 GeV (ratios 1 : 1.831 : 2.655 : 3.477), which matches the claimed values. They quote local significances per channel (e.g. 3.5σ in ATLAS diphoton at ≈ 700 GeV) and say the combined evidence is "well above 5σ", but give **no method and no global significance for the tower pattern**.
+  - de Giorgi, Marcoli & Silvetti, arXiv:2607.12012 (Jul. 2026): combine the whole tower, but only to set **exclusion limits** (ATLAS/CMS dilepton and ATLAS diphoton), with a benchmark tower of nearly equal spacing m_n ≈ n·m_1; no p-value for an excess, and no discussion of the claims above.
+  - BumpNet, arXiv:2509.16282 (Sep. 2025): the network family our detector descends from; applied to one published ATLAS example, plans to scan many final states, no comb or tower search.
+  - No independent test of the claimed tower was found (quick search, to be completed).
+- **Proposed plan (not started):** (0) professor's agreement, since using the detector outside the internship task must be discussed with him first; full reading of the two claim papers; list of the spectra really available as numbers (HEPData). (1) Define a "comb" test: one free parameter (the first mass), the other masses fixed by the J1 ratios, evidence summed over modes and channels, global p-value by pseudo-experiments. Validate on simulations with and without an injected comb. (2) Adapt the judges to each real spectrum's shape, as was done for the first challenge. (3) Write down every analysis choice in this notebook **before** looking at the result (blind analysis), then run both a classical fit and the meta-judge on the real spectra. (4) Cross-checks: two independent methods, channel by channel, other background functions. (5) Short note; contact the authors before sharing.
+- **Rejected alternatives:**
+  - LHC Olympics 2020 benchmark: useful to rank the detector, but many methods already exist there and it answers no open physics question; kept as a possible secondary check.
+  - Directions A (what gravity can tell about hidden dimensions) and B (isospectral flat tori): interesting but they do not use the detector; better handled separately.
+  - Blind scan of hundreds of public spectra for any bump: the look-elsewhere effect would make any single excess almost meaningless, and the result would be hard to check; a test of one precise, public hypothesis is better defined.
+- **Conclusions:** the question "is the claimed J1-ratio tower statistically supported once the search over all positions is accounted for?" appears open and checkable. The most likely outcome is a null or weak result, which would still be a useful quantitative check of a public claim. The result will be an approximate reinterpretation (public spectra, simplified systematic uncertainties), not an official ATLAS/CMS analysis, and must be presented as such.
+- **Next steps:** Leandro's decision and the professor's agreement.
+
 ### 2026-12-08 08:10 — Populations on challenge-style histos and richer meta-judge: no significant gain
 - **Status:** kept as a negative result (final numbers = this entry)
 - **Summary:** the populations of J4, J3 and J2 on first-challenge-like histos (16 networks, 12 to 14 rounds) improved each judge by only 0.001 to 0.0035 of selection AUC, and the richer meta-judges (extra features, gradient-boosted trees) were not better than the simple one, so the simple logistic meta-judge was kept. Final figures are practically identical to those of 6 December (entry of 11:10): the earlier fine-tuning had already captured nearly all the gain.
