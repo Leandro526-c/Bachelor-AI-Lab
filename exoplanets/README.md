@@ -21,5 +21,6 @@ A planet passing in front of its star makes a small periodic dip in the star's b
 | `run_level3.ps1` | the hunt on the latest sectors in one command |
 | `download_known_planets.py` | confirmed planets (many are not TOIs), for the cross-match of the hunt |
 | `hunt_sector.py`, `hunt_score.py`, `vet_candidates.py` | streamed search of a whole sector, jury + catalogue cross-match, detailed checks and vetting sheets |
+| `hand_check.py` | level 4 hand checks of the last survivors: dips at data-segment edges, depth at predicted transit times in the neighbouring sectors, joint BLS, pulsation periods |
 
 Light curves are not committed (`data/` is ignored); they are re-downloaded by the scripts.
