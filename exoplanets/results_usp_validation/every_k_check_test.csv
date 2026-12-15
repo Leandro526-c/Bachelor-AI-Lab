@@ -1,0 +1,163 @@
+set,toi,group,sector,k,sig,n_tr,flag,tic,verdict
+known,394.01,candidate,4.0,,,53,False,,
+known,419.01,false positive,2.0,,,63,False,,
+known,212.01,candidate,1.0,,,77,False,,
+known,136.01,planet,1.0,,,57,False,,
+known,2445.01,planet,4.0,,,57,False,,
+known,431.02,planet,5.0,,,49,False,,
+known,636.01,false positive,8.0,,,43,False,,
+known,498.01,candidate,7.0,,,83,False,,
+known,636.01,false positive,7.0,,,54,False,,
+known,561.02,planet,8.0,,,40,False,,
+known,731.01,planet,9.0,,,71,False,,
+known,680.01,candidate,9.0,,,51,False,,
+known,4552.01,planet,12.0,,,68,False,,
+known,1242.01,candidate,14.0,,,66,False,,
+known,6255.01,planet,16.0,,,81,False,,
+known,6324.01,planet,16.0,,,72,False,,
+known,1507.01,false positive,16.0,,,41,False,,
+known,1486.01,false positive,14.0,,,39,False,,
+known,1442.01,planet,14.0,,,64,False,,
+known,2022.01,false positive,18.0,,,45,False,,
+known,2218.01,candidate,27.0,,,48,False,,
+known,6662.01,planet,19.0,,,80,False,,
+known,2637.01,candidate,27.0,,,111,False,,
+known,326.01,candidate,28.0,,,39,False,,
+known,364.01,candidate,29.0,,,43,False,,
+known,348.01,false positive,29.0,,,40,False,,
+known,382.01,false positive,29.0,,,46,False,,
+known,7388.01,candidate,35.0,,,57,False,,
+known,2431.01,planet,31.0,,,51,False,,
+known,1048.01,false positive,35.0,,,63,False,,
+known,1048.01,false positive,36.0,,,74,False,,
+known,5977.01,candidate,41.0,,,60,False,,
+known,1967.01,candidate,37.0,,,57,False,,
+known,4522.01,false positive,42.0,,,51,False,,
+known,4527.01,planet,42.0,,,46,False,,
+known,4644.01,candidate,42.0,,,62,False,,
+known,5102.01,candidate,44.0,,,47,False,,
+known,5706.01,candidate,49.0,,,54,False,,
+known,2022.01,false positive,52.0,,,53,False,,
+known,1702.01,false positive,44.0,,,55,False,,
+known,3833.01,candidate,47.0,,,52,False,,
+known,3557.01,false positive,54.0,,,53,False,,
+known,3548.01,false positive,54.0,,,80,False,,
+known,5179.01,candidate,58.0,,,92,False,,
+known,5577.01,candidate,60.0,,,49,False,,
+known,5596.01,candidate,60.0,,,49,False,,
+known,2760.01,false positive,61.0,,,51,False,,
+known,5278.01,candidate,56.0,,,62,False,,
+known,1560.01,candidate,58.0,,,54,False,,
+known,2864.01,candidate,61.0,,,47,False,,
+known,2646.01,candidate,61.0,,,68,False,,
+known,4236.01,candidate,62.0,,,57,False,,
+known,2821.01,candidate,62.0,,,80,False,,
+known,2975.01,candidate,62.0,,,51,False,,
+known,4274.01,candidate,64.0,,,58,False,,
+known,4948.01,false positive,65.0,,,47,False,,
+known,3279.01,candidate,67.0,,,48,False,,
+known,3455.01,candidate,64.0,,,62,False,,
+known,3130.01,candidate,64.0,,,59,False,,
+known,4527.01,planet,70.0,,,52,False,,
+known,5320.01,candidate,70.0,,,56,False,,
+known,4522.01,false positive,70.0,,,55,False,,
+known,2431.01,planet,71.0,,,45,False,,
+known,2784.01,false positive,71.0,,,41,False,,
+known,5412.01,candidate,71.0,,,54,False,,
+known,5102.01,candidate,72.0,,,44,False,,
+known,1702.01,false positive,72.0,,,50,False,,
+known,5425.01,candidate,72.0,,,45,False,,
+known,5706.01,candidate,77.0,,,46,False,,
+known,5977.01,candidate,81.0,,,48,False,,
+known,5245.01,candidate,74.0,,,53,False,,
+known,3833.01,candidate,75.0,,,34,False,,
+known,5245.01,candidate,81.0,,,49,False,,
+known,6157.01,false positive,82.0,,,52,False,,
+known,5936.01,candidate,82.0,,,63,False,,
+known,6255.01,planet,83.0,,,101,False,,
+known,3548.01,false positive,82.0,,,82,False,,
+known,5873.01,candidate,82.0,,,58,False,,
+known,1560.01,candidate,85.0,,,36,False,,
+known,6324.01,planet,85.0,,,67,False,,
+known,5278.01,candidate,86.0,,,50,False,,
+known,5179.01,candidate,86.0,,,52,False,,
+known,5412.01,candidate,87.0,,,51,False,,
+known,2793.01,candidate,87.0,,,60,False,,
+known,4707.01,candidate,87.0,,,45,False,,
+known,2864.01,candidate,88.0,,,51,False,,
+known,7388.01,candidate,89.0,,,75,False,,
+known,3279.01,candidate,95.0,,,52,False,,
+known,419.01,false positive,96.0,,,53,False,,
+known,680.01,candidate,90.0,,,59,False,,
+known,3130.01,candidate,90.0,,,57,False,,
+known,4981.01,candidate,98.0,,,99,False,,
+known,2218.01,candidate,98.0,,,105,False,,
+known,731.01,planet,99.0,,,62,False,,
+known,7715.01,candidate,98.0,,,116,False,,
+known,2793.01,candidate,98.0,,,110,False,,
+known,2975.01,candidate,99.0,,,48,False,,
+known,4236.01,candidate,99.0,,,49,False,,
+known,498.01,candidate,99.0,,,63,False,,
+known,2725.01,candidate,98.0,,,112,False,,
+known,4274.01,candidate,100.0,,,53,False,,
+known,1967.01,candidate,100.0,,,55,False,,
+known,7852.01,planet,101.0,,,90,False,,
+known,7920.01,candidate,102.0,,,43,False,,
+known,4948.01,false positive,103.0,,,46,False,,
+known,212.01,candidate,104.0,,,67,False,,
+known,4552.01,planet,104.0,,,75,False,,
+known,7920.01,candidate,104.0,,,46,False,,
+known,136.01,planet,104.0,,,48,False,,
+known,364.01,candidate,106.0,,,38,False,,
+known,326.01,candidate,106.0,,,35,False,,
+known,394.01,candidate,109.0,,,48,False,,
+known,4981.01,candidate,107.0,,,93,False,,
+known,348.01,false positive,107.0,,,39,False,,
+known,4707.01,candidate,109.0,,,51,False,,
+known,2725.01,candidate,109.0,,,64,False,,
+known,2865.01,candidate,109.0,,,56,False,,
+known,2646.01,candidate,98.0,,,114,False,,
+control,,control,,,,49,False,126637765.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,51,False,117515123.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,61,False,147271811.0,rejected: probably a blended neighbour (centroid moves)
+control,,control,,,,55,False,412063998.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,66,False,176958076.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,60,False,290547036.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,70,False,167123437.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,145,False,179637336.0,rejected: no dip at the given ephemeris
+control,,control,,4.0,3.5009497519136583,121,False,29257288.0,rejected: no dip at the given ephemeris
+control,,control,,,,62,False,389426731.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,4.0,10.197141614826812,50,True,139148071.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,55,False,150166721.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,98,False,232075675.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,60,False,31798594.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,89,False,308396022.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,3.0,316.782034349978,60,True,201176965.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,64,False,389440520.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,54,False,38820496.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,139,False,278515459.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,70,False,140801898.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,66,False,152926069.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,4.0,10.11683020084416,59,True,139300891.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,174,False,302296720.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,62,False,376985426.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,66,False,55557836.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,139,False,382631447.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,3.0,5059.026389982198,56,True,33715938.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,101,False,306470921.0,"rejected: variable star (period = 3 x the variability period 0.0441 d, amplitude 580 ppm)"
+control,,control,,,,59,False,167339584.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,4.0,1653.3482574339218,51,True,266996791.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,62,False,176931266.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,50,False,121486946.0,rejected: probably a blended neighbour (centroid moves)
+control,,control,,,,51,False,167719689.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,63,False,278782057.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,3.0,54.292349163732574,51,True,301980639.0,weak candidate (duration at the edge of the search grid (stellar variability?); no star radius in the TIC (giant star or unreliable parameters))
+control,,control,,,,112,False,231860752.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,4.0,38.848684874556966,53,True,229034814.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,163,False,38570985.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,54,False,238875054.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,3.0,941.1379410493951,71,True,253928535.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,68,False,41032824.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,4.0,11.473615103177199,76,True,140891597.0,"rejected: binary star (size, secondary eclipse or odd/even)"
+control,,control,,,,148,False,308994213.0,rejected: variable star (strong brightening half an orbit after the dip)
+control,,control,,,,60,False,259901389.0,rejected: probably a blended neighbour (centroid moves)

@@ -16,6 +16,11 @@ For each one, numbers that astronomers use to reject impostors, and a one-page "
   9. similar "secondary": if the eclipse at phase 0.5 has 0.5-2 times the depth of the transit, the true period
      may be half the BLS period (TOI-2431 b was found at twice its period): the checks are redone at P/2, where
      a binary with unequal eclipses then fails the odd/even test.
+ 10. dips only every k-th orbit (added after the USP hunt): the depth is measured separately for the transits
+     of each class j = 0..k-1 of the epoch number modulo k (k = 3..6). If one class carries the dip and the
+     others not (difference > 5 sigma, others < 30 % of it), the true period is k x the BLS period: an
+     eclipsing binary seen at a sub-multiple of its period (TIC 178284729 and 120490636 in sector 107, true
+     periods 2.236 d and 2.539 d, found by the USP search at 1/5 of them). Odd/even (k = 2) is check 2.
 A simple, explicit verdict is derived from these numbers; the sheet is what a human must look at.
 With --usp: settings of the ultra-short-period search (usp_search.py) for the other-sector search.
 Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30 [--usp]
@@ -118,7 +123,33 @@ def checks(path, P, t0, dur):
     out["crowdsap"], out["flfrcsap"] = crowd, flfr
     out["n_transits"] = int(len(np.unique(ep[intr])))
     out["var_period"], out["var_amplitude"], out["var_ratio"] = variability(t, fd, P, t0, dur)
+    out["every_k"], out["every_k_sigma"] = every_kth(fd, intr, near, ep)
     return out, (t, fd, x, x2, ep, cxd, cyd, intr)
+
+
+def every_kth(fd, intr, near, ep, ks=(3, 4, 5, 6), min_epochs=2):
+    """Check 10: is the dip carried by only one class of epochs modulo k? Returns (k, sigma) of the strongest
+    such pattern, or (None, nan). Needs at least min_epochs transits in every class."""
+    best = (None, np.nan)
+    for k in ks:
+        cls = []
+        for j in range(k):
+            sel = intr & (ep % k == j)
+            if len(np.unique(ep[sel])) < min_epochs:
+                break
+            cls.append(depth_and_error(fd, sel, near))
+        else:
+            d = np.array(cls)
+            if not np.all(np.isfinite(d)):
+                continue
+            j = int(np.argmax(d[:, 0]))
+            rest = np.delete(np.arange(k), j)
+            w = 1 / d[rest, 1] ** 2
+            d_rest, e_rest = np.sum(w * d[rest, 0]) / np.sum(w), 1 / np.sqrt(np.sum(w))
+            sig = (d[j, 0] - d_rest) / np.hypot(d[j, 1], e_rest)
+            if d[j, 0] > 0 and d_rest < 0.3 * d[j, 0] and (best[0] is None or sig > best[1]):
+                best = (k, float(sig))
+    return best
 
 
 def spoc_periods(xml_key):
@@ -224,6 +255,9 @@ def verdict(ck, rp, others, r):
         return "rejected: no dip at the given ephemeris", []
     if rp > 25 or ck["secondary_sigma"] > 3 or ck["odd_even_sigma"] > 3:
         return "rejected: binary star (size, secondary eclipse or odd/even)", []
+    if ck.get("every_k") is not None and ck["every_k_sigma"] > 5:
+        return (f"rejected: dip only every {ck['every_k']}th orbit ({ck['every_k_sigma']:.0f} sigma): binary star at "
+                f"{ck['every_k']} x the period, or beating stellar variability"), []
     if ck["centroid_sigma"] > MODE["centroid_max"]:
         return "rejected: probably a blended neighbour (centroid moves)", []
     if ck["secondary_sigma"] < -5:
