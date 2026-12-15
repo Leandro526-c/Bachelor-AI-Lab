@@ -16,7 +16,7 @@ the two pairs, dz_AB, is recorded. Signal region dz_AB < 0.3 cm (the cut of quar
 One combination per event: pair A closest to the J/psi mass; then, among the pairs B made of two other muons,
 the one with the largest pT sum (a choice that does not depend on m_B, so the Upsilon shape is not sculpted).
 
-    python jpsi_upsilon_control.py --skims <dir of skim .npz> --out results_control [--cores 4]
+    python jpsi_upsilon_control.py --skims skims [skims_doublemuon skims_charmonium] --out results_control [--cores 4]
 """
 import argparse
 import json
@@ -177,20 +177,32 @@ def fit_with_errors(mA, mB, fixed=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--skims", required=True)
+    ap.add_argument("--skims", required=True, nargs="+",
+                    help="one or more skim folders (e.g. MuOnia, DoubleMuon, Charmonium); an event present in several "
+                         "streams is kept once, from the first folder that has it")
     ap.add_argument("--out", default="results_control")
     ap.add_argument("--cores", type=int, default=4)
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(exist_ok=True)
-    files = sorted(str(f) for f in Path(args.skims).glob("*.npz"))
+    files = [str(f) for d in args.skims for f in sorted(Path(d).glob("*.npz"))]
     with Pool(args.cores) as pool:
-        rows = [r for rs in pool.map(one_file, files) for r in rs]
+        per_file = pool.map(one_file, files)
+    seen, rows, dup = set(), [], 0
+    for rs in per_file:                       # files are ordered folder by folder: the first folder wins
+        for r in rs:
+            key = (int(r[0]), int(r[1]), int(r[2]))
+            if key in seen:
+                dup += 1
+                continue
+            seen.add(key)
+            rows.append(r)
+    print(f"{len(files)} files, {len(rows)} candidate events kept, {dup} duplicates across streams removed", flush=True)
     a = np.array(rows, float).reshape(-1, 10)
     header = "run,lumi,event,m_A_GeV,m_B_GeV,pt_A_GeV,pt_B_GeV,y_A,y_B,dz_AB_cm"
     np.savetxt(out / "control_pairs.csv", a, delimiter=",", header=header, comments="",
                fmt=["%d", "%d", "%d", "%.5f", "%.5f", "%.3f", "%.3f", "%.4f", "%.4f", "%.4f"])
-    rep = {"files": len(files), "candidates_total": int(len(a))}
+    rep = {"skims": args.skims, "files": len(files), "candidates_total": int(len(a)), "duplicates_removed": dup}
     sb = (a[:, 9] > DZ_SB[0]) & (a[:, 9] < DZ_SB[1])
     sr = a[:, 9] < DZ_SIG
     runs = [("pileup_sideband_dz", sb, None), ("signal_dz_free", sr, None), ("signal_dz_ups_shape_from_sideband", sr, "sb")]
