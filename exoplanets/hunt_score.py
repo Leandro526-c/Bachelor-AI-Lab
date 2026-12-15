@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--models", default="models_vet")
     ap.add_argument("--level2", default="results_level2")
     ap.add_argument("--out", default="results_hunt")
+    ap.add_argument("--threshold", type=float, default=0.5)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     d = np.load(os.path.join(a.folder, f"s{a.sector:04d}", "candidates.npz"), allow_pickle=True)
@@ -40,8 +41,13 @@ def main():
         model, chans, _ = load_model(os.path.join(a.models, f"{name}.pt"))
         S.append(predict(model, torch.tensor(d["x"][:, chans].astype(np.float32))))
     prob = meta_prob(np.c_[S].T, (mj["mu"], mj["sd"], mj["w"]))
+    # Threshold 0.5 (the natural threshold of a classifier trained on balanced classes): in sector 1 it kept the
+    # same number of known planets as the classical search (29/39) with 2 alerts on 1,000 control stars instead
+    # of 25 (level-2 results, notebook 2026-12-15). The equal-alert threshold of level 2 (0.0025) lets far
+    # too many candidates through for a hunt; it is kept in the summary for reference only.
     summary = json.load(open(os.path.join(a.level2, "summary.json")))
-    thr = summary.get("sector1", {}).get("judges_equal_alerts", {}).get("threshold", 0.5)
+    thr = a.threshold
+    thr_equal = summary.get("sector1", {}).get("judges_equal_alerts", {}).get("threshold", np.nan)
 
     c = pd.DataFrame({k: d[k] for k in d.files if k != "x"})
     c["meta"] = prob
@@ -86,7 +92,8 @@ def main():
                bls_sde7=recovered(c))
     print(f"TOIs of this sector's stars (P < 13.5 d, not FP/FA): {rec['n_toi']}; found by BLS SDE>=9: {rec['bls_sde9']}, "
           f"BLS SDE>=7: {rec['bls_sde7']}, BLS SDE>=7 + jury: {rec['jury']}")
-    json.dump(rec | dict(n_candidates=len(c), n_pass=len(J), n_new_pass=int(J.new.sum()), threshold=thr),
+    json.dump(rec | dict(n_candidates=len(c), n_pass=len(J), n_new_pass=int(J.new.sum()), threshold=thr,
+                         n_pass_equal_alert_threshold=int((c.meta >= thr_equal).sum()) if np.isfinite(thr_equal) else None),
               open(os.path.join(a.out, f"s{a.sector:04d}_summary.json"), "w"), indent=1)
     print("written", out)
 
