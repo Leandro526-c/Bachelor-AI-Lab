@@ -1,0 +1,19 @@
+﻿164 files, 54543 candidate events kept, 15751 duplicates across streams removed
+pileup_sideband_dz {"N_jpsi_ups1": [482.9259, 49.703], "N_jpsi_ups2": [35.1392, 34.6602], "N_jpsi_ups3": [11.0755, 32.0086], "N_jpsi_cont": [7024.7245, 119.7678], "N_cont_ups1": [212.5422, 23.9609], "N_cont_ups2": [76.5422, 17.7836], "N_cont_ups3": [72.6304, 17.073], "N_cont_cont": [1014.4121, 55.2178], "jpsi_mean": [3.0914, 0.0005], "jpsi_sigma": [0.0314, 0.0004], "ups_shift": [-0.0128, 0.0058], "ups1_sigma": [0.0716, 0.0061], "cA1": [-0.149, 0.0478], "cA2": [-0.0166, 0.1284], "cB1": [-0.1636, 0.0209], "cB2": [-0.2858, 0.0522]}
+   Z(J/psi x Upsilon(1S)) = 13.0  converged: True
+signal_dz_free {"N_jpsi_ups1": [392.0433, 123.2489], "N_jpsi_ups2": [123.7728, 83.1716], "N_jpsi_ups3": [0.0268, 96.4089], "N_jpsi_cont": [24323.9164, 300.8284], "N_cont_ups1": [270.2298, 72.7137], "N_cont_ups2": [93.3395, 67.401], "N_cont_ups3": [62.7722, 63.2454], "N_cont_cont": [15042.8678, 213.0761], "jpsi_mean": [3.0917, 0.0003], "jpsi_sigma": [0.0282, 0.0002], "ups_shift": [-0.016, 0.0226], "ups1_sigma": [0.1041, 0.0223], "cA1": [-0.2309, 0.0147], "cA2": [-0.276, 0.0359], "cB1": [-0.043, 0.0092], "cB2": [-0.1036, 0.0298]}
+   Z(J/psi x Upsilon(1S)) = 4.8  converged: True
+signal_dz_ups_shape_from_sideband {"N_jpsi_ups1": [268.609, 62.6072], "N_jpsi_ups2": [70.0725, 61.0913], "N_jpsi_ups3": [0.0268, 61.3119], "N_jpsi_cont": [24501.0413, 221.8747], "N_cont_ups1": [214.3692, 50.5031], "N_cont_ups2": [54.9535, 49.3111], "N_cont_ups3": [30.7955, 48.5553], "N_cont_cont": [15169.1453, 186.2259], "jpsi_mean": [3.0917, 0.0003], "jpsi_sigma": [0.0282, 0.0002], "ups_shift": [-0.0128, NaN], "ups1_sigma": [0.0716, NaN], "cA1": [-0.2309, 0.0147], "cA2": [-0.276, 0.0359], "cB1": [-0.0436, 0.0091], "cB2": [-0.1276, 0.0207]}
+   Z(J/psi x Upsilon(1S)) = 4.47  converged: True
+{
+ "sigma_dz_cm": 5.049042752247057,
+ "ratio_signal_region_to_sideband": 0.07908805097571685,
+ "pileup_jpsi_ups1_in_signal_region": [
+  38.19366822331763,
+  3.9309099559117744
+ ],
+ "same_vertex_jpsi_ups1": [
+  230.41537540949616,
+  62.730492885121826
+ ]
+}
