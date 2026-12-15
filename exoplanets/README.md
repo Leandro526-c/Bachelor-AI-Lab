@@ -13,5 +13,10 @@ A planet passing in front of its star makes a small periodic dip in the star's b
 | `transit_search.py` | detrending + Box Least Squares search (parameters at the top) |
 | `run_search.py DIR results.csv [cores]` | run the search on all light curves of a folder |
 | `level1_recovery.py`, `level1_threshold_scan.py`, `level1_plots.py` | level-1 evaluation (known planets recovered, alerts on control stars) |
+| `run_level2.ps1` | level 2 in one command on the compute PC (steps below) |
+| `download_toi.py`, `make_pool.py`, `tess_s3.py` | official TOI table, pool of training stars, AWS helpers |
+| `transit_model.py`, `views.py`, `make_stock.py` | injected planets and binaries, folded multi-channel views, training stock |
+| `make_toi_test.py`, `get_level1_stars.py`, `make_candidates.py` | real exams (decided TOIs, sector-1 candidates); candidates for the hunt |
+| `train_vetter.py`, `evaluate_vetter.py` | the six judges adapted to vetting, meta-judge and exams |
 
 Light curves are not committed (`data/` is ignored); they are re-downloaded by the scripts.

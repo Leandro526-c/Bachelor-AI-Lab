@@ -52,8 +52,9 @@ def bin_lc(t, f, minutes=BIN_MIN):
     return tb, fb, n[good]
 
 
-def search(t, f, max_signals=MAX_SIGNALS):
-    """Return a list of dicts (one per signal, strongest first)."""
+def search(t, f, max_signals=MAX_SIGNALS, sde_min=SDE_MIN, snr_min=SNR_MIN, stop_below=True):
+    """Return a list of dicts (one per signal, strongest first). The search stops at the first signal below
+    the thresholds, unless stop_below=False (used to collect noise examples for training)."""
     tb, fb, nb = bin_lc(t, f)
     sig = 1.4826 * np.median(np.abs(fb - np.median(fb)))
     dy = np.full_like(fb, sig)
@@ -81,16 +82,16 @@ def search(t, f, max_signals=MAX_SIGNALS):
                     snr=depth / derr if derr > 0 else 0.0, sde=sde, n_transits=ntr,
                     odd_even_sigma=oe, noise_10min=sig)
         out.append(cand)
-        if not (sde >= SDE_MIN and cand["snr"] >= SNR_MIN):
+        if stop_below and not (sde >= sde_min and cand["snr"] >= snr_min):
             break   # nothing significant left
         mask &= ~bls.transit_mask(tb, P, 1.5 * D, T0)
     return out
 
 
-def run_file(path):
+def run_file(path, sde_min=SDE_MIN, snr_min=SNR_MIN):
     try:
         t, f, e = load_lc(path)
         t, f = detrend(t, f)
-        return [dict(file=path, **c) for c in search(t, f)]
+        return [dict(file=path, **c) for c in search(t, f, sde_min=sde_min, snr_min=snr_min)]
     except Exception as err:
         return [dict(file=path, error=repr(err))]
