@@ -73,9 +73,10 @@ def planet(t, rng, rstar, period=None, depth=None):
                        duration=duration(P, a, k, b), depth=float(1 - model.min()) if model.min() < 1 else d)
 
 
-def binary(t, rng, rstar, blended=False):
-    """Random eclipsing binary, on the target (deep) or blended with it (diluted)."""
-    P = np.exp(rng.uniform(np.log(0.5), np.log(13.5)))
+def binary(t, rng, rstar, blended=False, prange=None):
+    """Random eclipsing binary, on the target (deep) or blended with it (diluted). prange = (Pmin, Pmax) in days."""
+    lo, hi = prange if prange is not None else (0.5, 13.5)
+    P = np.exp(rng.uniform(np.log(lo), np.log(hi)))
     k = rng.uniform(0.2, 1.2)                  # companion radius / primary radius
     a = a_over_rstar(P, rstar) * rng.uniform(0.8, 1.6)   # two stars: larger total mass
     grazing = rng.random() < 0.5
@@ -94,3 +95,36 @@ def binary(t, rng, rstar, blended=False):
     return model, dict(kind="blended_binary" if blended else "binary", period=P, t0=t0, k=k, b=b, a_rs=a,
                        duration=duration(P, a, min(k, 1.0), min(b, 1 + min(k, 1.0) - 1e-3)),
                        depth=float(dil * prim.max()), secondary=float(dil * sec.max()), dilution=dil)
+
+
+def contact_binary(t, rng, blended=False):
+    """W UMa-type contact binary: continuous light variation with two minima per orbit (often almost equal).
+    Orbital periods 0.22-0.6 d, as for most contact binaries; amplitude 5-60 % on the target, diluted if blended.
+    Returns (model, parameters); 'period' is the orbital period."""
+    P = np.exp(rng.uniform(np.log(0.22), np.log(0.6)))
+    A = np.exp(rng.uniform(np.log(0.05), np.log(0.6)))
+    gamma = rng.uniform(1.0, 3.0)                      # sharper minima for larger gamma
+    B = A * rng.uniform(0, 0.15)                       # unequal minima
+    t0 = rng.uniform(t.min(), t.min() + P)
+    ph = 2 * np.pi * (t - t0) / P
+    lost = A * ((1 + np.cos(2 * ph)) / 2) ** gamma + B * (1 + np.cos(ph)) / 2
+    dil = np.exp(rng.uniform(np.log(0.003), np.log(0.3))) if blended else 1.0
+    model = 1 - dil * lost
+    # duration of the "dip" seen by a box search: the part of each minimum deeper than half its depth
+    dur = P / 2 * np.arccos(2 * 0.5 ** (1 / gamma) - 1) / np.pi
+    return model, dict(kind="contact", period=P, t0=t0, depth=float(dil * (A + B)), secondary=float(dil * A),
+                       duration=float(dur), dilution=dil, a_rs=np.inf, k=1.0)
+
+
+def pulsator(t, rng, blended=False):
+    """delta Scuti / gamma Doradus-like pulsations: 1-6 sine modes, periods 0.02-0.3 d (0.3-3 d for one
+    slow mode in 30 % of the stars), amplitude of the main mode 0.2-20 ppt (diluted if blended)."""
+    n = rng.integers(1, 7)
+    periods = np.exp(rng.uniform(np.log(0.02), np.log(0.3), n))
+    if rng.random() < 0.3:
+        periods[0] = np.exp(rng.uniform(np.log(0.3), np.log(3.0)))
+    amps = np.exp(rng.uniform(np.log(2e-4), np.log(2e-2))) * np.concatenate([[1.0], rng.uniform(0.05, 0.8, n - 1)])
+    phases = rng.uniform(0, 2 * np.pi, n)
+    var = np.sum(amps[:, None] * np.sin(2 * np.pi * t[None, :] / periods[:, None] + phases[:, None]), axis=0)
+    dil = np.exp(rng.uniform(np.log(0.003), np.log(0.3))) if blended else 1.0
+    return 1 + dil * var, dict(kind="pulsator", periods=periods, amplitudes=amps * dil)
