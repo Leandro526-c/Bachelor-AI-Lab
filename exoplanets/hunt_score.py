@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--folder", default="data/hunt")
     ap.add_argument("--toi", default="data/toi.csv")
     ap.add_argument("--ctoi", default="data/ctoi.csv")
+    ap.add_argument("--known_planets", default="data/known_planets.csv", help="from download_known_planets.py")
     ap.add_argument("--models", default="models_vet")
     ap.add_argument("--level2", default="results_level2")
     ap.add_argument("--out", default="results_hunt")
@@ -75,7 +76,17 @@ def main():
         cm = cc[[period_match(r.period, q) for q in pd.to_numeric(cc.get("Period (days)", pd.Series(dtype=float)), errors="coerce").fillna(-1)]]
         ctoi_m.append(";".join(f"CTOI-{x}" for x in cm.get("CTOI", [])) if len(cm) else "")
     c["known_toi"], c["toi_host_other_period"], c["ctoi"] = known, host, ctoi_m
-    c["new"] = (c.known_toi == "") & (c.ctoi == "")
+    # confirmed planets (many are not TOIs: ground surveys, radial velocities)
+    kp = pd.read_csv(a.known_planets) if os.path.exists(a.known_planets) else pd.DataFrame(columns=["tic_id", "pl_name", "pl_orbper"])
+    kp["tic"] = pd.to_numeric(kp.tic_id.astype(str).str.replace("TIC", "").str.strip(), errors="coerce")
+    kp_same, kp_host = [], []
+    for _, r in c.iterrows():
+        k = kp[kp.tic == r.tic]
+        m = k[[period_match(r.period, q) for q in pd.to_numeric(k.pl_orbper, errors="coerce").fillna(-1)]]
+        kp_same.append(";".join(m.pl_name) if len(m) else "")
+        kp_host.append(";".join(k.pl_name) if len(k) and not len(m) else "")
+    c["known_planet"], c["planet_host_other_period"] = kp_same, kp_host
+    c["new"] = (c.known_toi == "") & (c.ctoi == "") & (c.known_planet == "")
     c = c.sort_values("meta", ascending=False)
     out = os.path.join(a.out, f"s{a.sector:04d}_candidates.csv")
     c.to_csv(out, index=False)
@@ -83,7 +94,7 @@ def main():
     J = c[c.passes_jury]
     print(f"sector {a.sector}: {len(c)} BLS candidates (SDE >= 7) on {c.tic.nunique()} stars; "
           f"{len(J)} pass the jury (threshold {thr:.3f}); of these {int((J.known_toi != '').sum())} are known TOIs, "
-          f"{int((J.ctoi != '').sum())} CTOIs, {int(J.new.sum())} new ({int((J.new & J.spoc_tce).sum())} on stars with a SPOC TCE)")
+          f"{int((J.ctoi != '').sum())} CTOIs, {int((J.known_planet != '').sum())} confirmed planets, {int(J.new.sum())} new ({int((J.new & J.spoc_tce).sum())} on stars with a SPOC TCE)")
     # recovery check on real data: TOIs of the searched stars (not false positives), P < 13.5 d
     listing = json.load(open(os.path.join(a.folder, f"s{a.sector:04d}", "listing.json")))
     tics = {int(k.split("-")[-3]) for k in listing["lc"]}

@@ -200,9 +200,10 @@ def verdict(ck, rp, others, r):
         warn.append(f"only {100 * ck['crowdsap']:.0f} % of the aperture light is from the target (blend risk)")
     if not np.isfinite(r.rstar):
         warn.append("no star radius in the TIC (giant star or unreliable parameters)")
-    host = str(r.get("toi_host_other_period", "") or "")
+    host = ";".join(x for x in (str(r.get("toi_host_other_period", "") or ""), str(r.get("planet_host_other_period", "") or ""))
+                    if x and x != "nan")
     if host and host != "nan":
-        return (f"known star: already a TOI host ({host}) at another period; with {ck['n_transits']} transit(s) here, "
+        return (f"known star: already hosts {host} at another period; with {ck['n_transits']} transit(s) here, "
                 "our period is probably a wrong pairing of the known transits (check by hand)"), warn
     if r.spoc_same:
         return "known to SPOC: the NASA pipeline found the same period (TCE, not a TOI yet)", warn
