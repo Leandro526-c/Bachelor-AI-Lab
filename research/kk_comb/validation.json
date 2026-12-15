@@ -1,0 +1,132 @@
+{
+ "settings": {
+  "toys": 1000,
+  "m0_grid": [
+   70.0,
+   150.0,
+   0.5
+  ],
+  "target": [
+   95.0,
+   105.0
+  ]
+ },
+ "background_only": {
+  "T_global_quantiles": {
+   "0.5": 24.17145511554736,
+   "0.9": 31.256617388272936,
+   "0.95": 33.405520446202075,
+   "0.99": 39.31536097757755
+  },
+  "T_target_quantiles": {
+   "0.5": 16.556735355019555,
+   "0.9": 24.87399393544747,
+   "0.95": 27.181607601844917,
+   "0.99": 32.733915072280794
+  },
+  "per_spectrum_max_q_median": {
+   "atlas_gg": 8.005628604092635,
+   "atlas_ee": 7.432472560671158,
+   "atlas_mm": 6.2895435453392565,
+   "cms_ee": 6.93909948784858,
+   "cms_mm": 6.05520738940686,
+   "atlas_4l": 6.220076354807134
+  },
+  "best_m0_spread": [
+   75.0,
+   141.5
+  ]
+ },
+ "injections": [
+  {
+   "scenario": "comb z=0.25",
+   "n_toys": 100,
+   "injected_yields": {
+    "atlas_gg": 41.25103022686304,
+    "atlas_ee": 47.45408789163476,
+    "atlas_mm": 68.08506025797892,
+    "cms_ee": 47.12477109914415,
+    "cms_mm": 59.732511641770586,
+    "atlas_4l": 5.704178618478236
+   },
+   "median_p_global": 0.396,
+   "median_p_target": 0.23,
+   "frac_p_global_below_0.01": 0.02,
+   "frac_p_target_below_0.01": 0.11,
+   "m0_found_median": 100.25,
+   "m0_found_within_2GeV": 0.22
+  },
+  {
+   "scenario": "comb z=0.5",
+   "n_toys": 100,
+   "injected_yields": {
+    "atlas_gg": 82.50206045372607,
+    "atlas_ee": 94.90817578326951,
+    "atlas_mm": 136.17012051595785,
+    "cms_ee": 94.2495421982883,
+    "cms_mm": 119.46502328354117,
+    "atlas_4l": 11.408357236956473
+   },
+   "median_p_global": 0.348,
+   "median_p_target": 0.1105,
+   "frac_p_global_below_0.01": 0.03,
+   "frac_p_target_below_0.01": 0.22,
+   "m0_found_median": 100.0,
+   "m0_found_within_2GeV": 0.44
+  },
+  {
+   "scenario": "comb z=0.75",
+   "n_toys": 100,
+   "injected_yields": {
+    "atlas_gg": 123.75309068058908,
+    "atlas_ee": 142.36226367490426,
+    "atlas_mm": 204.25518077393676,
+    "cms_ee": 141.37431329743248,
+    "cms_mm": 179.19753492531177,
+    "atlas_4l": 17.112535855434707
+   },
+   "median_p_global": 0.047,
+   "median_p_target": 0.008,
+   "frac_p_global_below_0.01": 0.27,
+   "frac_p_target_below_0.01": 0.51,
+   "m0_found_median": 100.0,
+   "m0_found_within_2GeV": 0.67
+  },
+  {
+   "scenario": "comb z=1.0",
+   "n_toys": 100,
+   "injected_yields": {
+    "atlas_gg": 165.00412090745215,
+    "atlas_ee": 189.81635156653903,
+    "atlas_mm": 272.3402410319157,
+    "cms_ee": 188.4990843965766,
+    "cms_mm": 238.93004656708234,
+    "atlas_4l": 22.816714473912945
+   },
+   "median_p_global": 0.003,
+   "median_p_target": 0.0,
+   "frac_p_global_below_0.01": 0.53,
+   "frac_p_target_below_0.01": 0.79,
+   "m0_found_median": 100.0,
+   "m0_found_within_2GeV": 0.83
+  },
+  {
+   "scenario": "700 GeV only, z=3 in ATLAS diphoton, dielectron, 4l",
+   "n_toys": 100,
+   "injected_yields": {
+    "atlas_gg": 120.58910085370835,
+    "atlas_ee": 129.54652950994333,
+    "atlas_mm": 0.0,
+    "cms_ee": 0.0,
+    "cms_mm": 0.0,
+    "atlas_4l": 16.17166478976508
+   },
+   "median_p_global": 0.002,
+   "median_p_target": 0.0,
+   "frac_p_global_below_0.01": 0.65,
+   "frac_p_target_below_0.01": 0.76,
+   "m0_found_median": 100.0,
+   "m0_found_within_2GeV": 0.82
+  }
+ ]
+}
