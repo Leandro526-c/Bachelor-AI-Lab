@@ -64,6 +64,21 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-15 14:30 — Exploration: which predicted, never-observed particles can still be searched for with public data (proposal, no code)
+- **Status:** exploration (proposal; waiting for Leandro's choice)
+- **Summary:** after the negative comb test, Leandro asked whether another predicted but never-observed particle could be searched for in the two months before he presents his results. We reviewed the status of the main candidates and of the public data in December 2026. Two tracks are feasible: the J/psi + Upsilon spectrum (bc b̄c̄ tetraquarks) with CMS 2016 open data, optionally LHCb, and the doubly heavy tetraquark T_bc in B⁻D⁺ with LHCb Run 2 data. In both cases the realistic outcome is a first spectrum and an upper limit, not a discovery.
+- **Why:** Leandro's request (13:40): find a predicted particle never observed, with about two months available.
+- **Origin:** Leandro's request; review and ranking by Claude.
+- **Method:** literature and data-portal check (web), building on `research/hadron_map.md` (14 Dec). Criteria: predicted and not observed as of December 2026; reachable final state; public data large enough not to be a strictly weaker repeat of a published search; feasible in about eight weeks.
+- **Findings:**
+  - Found in 2026 by the collaborations, so no longer open: Xi_cc+ (LHCb, arXiv:2603.28456), Omega_cc+ (LHCb, June 2026), B_c*+ (ATLAS, May 2026).
+  - Public data: CMS 2016 (about half the year; half of 2017 in preparation), ATLAS 2015–2016 complete (36 fb⁻¹, 65 TB PHYSLITE), LHCb Run 1 and Run 2 through the LHCb Ntupling Service (released March 2026, requests reviewed by the LHCb open-data team, turnaround not published).
+  - J/psi + Upsilon: LHCb measured associated production (76 J/psi Upsilon(1S) pairs in 4.18 fb⁻¹, arXiv:2305.15580) and shows the pair mass but performs no resonance search; no published resonance search was found (conference notes still to check). The prediction of Atangana Likéné, …, Golling (arXiv:2608.14154) places bc b̄c̄ states at least 300 MeV above threshold, i.e. broad.
+  - T_bc → B⁻D⁺: a 2026 prospects study (arXiv:2601.11986) needs at least about 19 fb⁻¹ for 5 sigma in its favourable case; LHCb Run 2 is about 6 fb⁻¹.
+- **Rejected:** fully bottom tetraquark in Upsilon Upsilon (CMS and LHCb already searched with more data than the open sample); Xi_bc, Omega_bc, Xi_bb (complex decays, LHCb already searched); X_b (searched by CMS, ATLAS, Belle, Belle II); true muonium (needs a dedicated experiment); glueballs (best data not public); dark photons and axions (public data give limits only, the experiments have larger dedicated samples).
+- **Conclusions:** recommended track: J/psi + Upsilon, because part of the data is already skimmed and still blind, no resonance search has been published, and the prediction comes from the professor's group. Expected outcome: a first spectrum and limit; a hint is possible but unlikely.
+- **Next steps:** Leandro's choice (decision card, 15 Dec). Plan in the exploration document: blind-safe count of Upsilon in events with a J/psi; add the DoubleMuon and Charmonium 2016 streams; event-mixing background; method frozen before unblinding; optional LHCb request.
+
 ### 2026-12-15 12:35 — Exoplanets, USP track step 1 (results): the short-period search finds 13 of 19 confirmed planets under half a day (previous search: 3), 4.4 % of control stars raise an alert, and the vetting rules reject 43 of these 44 alerts
 - **Status:** kept; the PC run (stocks, judges, hunt) was started at 11:29 with `run_usp.ps1`
 - **Summary:** on the known TESS objects with periods under half a day, the new search (`usp_search.py`) finds 13 of the 19 confirmed planets at the usual threshold (SDE ≥ 9, SNR ≥ 7; 16 of 19 at SDE ≥ 7), against 3 for our previous search, which can only see them at two to four times their true period. It also finds 43 of 54 TESS candidates and 16 of 30 known false positives. On 1,000 ordinary stars it raises an alert on 44 (4.4 %; previous search with P ≥ 0.5 d: 1.8 %); almost all are eclipsing binaries or pulsating stars. With the vetting rules (no jury yet), 43 of the 44 control alerts and 23 of the 25 false-positive detections are rejected, while 14 of the 20 planet detections are kept as candidates and 3 as weak candidates.
