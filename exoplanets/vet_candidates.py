@@ -12,7 +12,7 @@ For each one, numbers that astronomers use to reject impostors, and a one-page "
 A simple, explicit verdict is derived from these numbers; the sheet is what a human must look at.
 Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30
 """
-import argparse, os, sys, urllib.request, urllib.parse
+import argparse, os, re, sys, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -79,13 +79,30 @@ def checks(path, P, t0, dur):
     return out, (t, fd, x, x2, ep, cxd, cyd, intr)
 
 
+def spoc_periods(xml_key):
+    """Orbital periods of all signals ("planets") that the SPOC Data Validation report lists for this star."""
+    try:
+        x = urllib.request.urlopen(tess_s3.BASE + xml_key, timeout=60).read().decode(errors="ignore")
+    except Exception:
+        return []
+    out = []
+    for m in re.finditer(r'<dv:planetResults[^>]*planetNumber="(\d+)">(.*?)</dv:planetResults>', x, re.S):
+        r = re.search(r'name="orbitalPeriodDays"[^>]*value="([^"]+)"', m.group(2))
+        if r:
+            out.append(float(r.group(1)))
+    return out
+
+
 def other_sectors(tic, sector, P, dur, depth, folder, max_sectors=4):
-    """Look for the same period in other sectors. Returns (list of dicts, has_dv_any)."""
-    found, has_dv = [], False
+    """Look for the same period in other sectors. Returns (list of dicts, has_dv_any, SPOC periods)."""
+    found, has_dv, dv_periods = [], False, set()
     for s in range(1, 110):
         keys = tess_s3.list_keys(tess_s3.star_prefix(tic, s), suffix="")
         if any(k.endswith("_dvt.fits") for k in keys):
             has_dv = True
+        for k in keys:
+            if k.endswith("_dvr.xml"):
+                dv_periods.update(round(p, 4) for p in spoc_periods(k))
         if s == sector:
             continue
         lc = [k for k in keys if k.endswith("-s_lc.fits")]
@@ -107,7 +124,7 @@ def other_sectors(tic, sector, P, dur, depth, folder, max_sectors=4):
             n_in = dur * 144 * (tb[-1] - tb[0]) / P            # expected 10-min points in transit
             found.append(dict(sector=s, period=float(r.period[j]), depth=float(dep), snr=float(dep / de) if de > 0 else 0.0,
                               expected_snr=float(depth / sig * np.sqrt(max(n_in, 1)))))
-    return found, has_dv
+    return found, has_dv, sorted(dv_periods)
 
 
 def known_eb(tic):
@@ -152,23 +169,42 @@ def sheet(fn, r, ck, arrays, others):
            f"depth {ck['depth'] * 1e6:.0f} +- {ck['depth_err'] * 1e6:.0f} ppm, {ck['n_transits']} transits",
            f"jury probability {r.meta:.3f}, BLS SDE {r.sde:.1f}", f"R* = {r.rstar:.2f} Rsun -> Rp = {r.rp_check:.1f} Earth radii",
            f"Tmag {r.tmag:.2f}, CROWDSAP {ck['crowdsap']}", f"odd/even {ck['odd_even_sigma']:.1f} sigma",
-           f"SPOC TCE in any sector: {r.spoc_any}", f"known EB (Prsa+2022): {r.known_eb}", "other sectors:"]
+           f"SPOC TCE periods (any sector): {r.spoc_periods or 'none'}", f"known EB (Prsa+2022): {r.known_eb}", "other sectors:"]
     txt += [f"  s{o['sector']}: P {o['period']:.4f}, depth {o['depth'] * 1e6:.0f} ppm, SNR {o['snr']:.1f} (expected {o['expected_snr']:.1f})" for o in others] or ["  none with 2-min data"]
     txt += [f"VERDICT: {r.verdict}"]
     ax.text(0, 1, "\n".join(txt), va="top", family="monospace", fontsize=9)
     fig.tight_layout(); fig.savefig(fn, dpi=110); plt.close(fig)
 
 
-def verdict(ck, rp, others):
+def verdict(ck, rp, others, r):
+    """Rejection reasons first, then warnings. Returns (verdict, list of warnings)."""
+    if not (ck["depth"] > 0) or ck["n_transits"] < 1:
+        return "rejected: no dip at the given ephemeris", []
     if rp > 25 or ck["secondary_sigma"] > 3 or ck["odd_even_sigma"] > 3:
-        return "binary star (size, secondary eclipse or odd/even)"
+        return "rejected: binary star (size, secondary eclipse or odd/even)", []
     if ck["centroid_sigma"] > 3:
-        return "probably a blended neighbour (centroid moves)"
+        return "rejected: probably a blended neighbour (centroid moves)", []
     seen = [o for o in others if o["snr"] >= 5 and 0.5 < o["depth"] / max(ck["depth"], 1e-9) < 2]
     missing = [o for o in others if o["expected_snr"] >= 7 and o not in seen]
     if missing and not seen:
-        return "not seen again in other sectors where it should be (artefact?)"
-    return "candidate (passes these checks)" + (f", seen again in {len(seen)} other sector(s)" if seen else "")
+        return "rejected: not seen again in other sectors where it should be (artefact?)", []
+    too_strong = [o for o in others if np.isfinite(o["expected_snr"]) and o["snr"] > 3 * max(o["expected_snr"], 1) + 5]
+    warn = []
+    if ck["n_transits"] < 2:
+        warn.append("single transit in this sector: period not measured")
+    if too_strong:
+        warn.append("other sectors show a much stronger signal than expected (another phenomenon?)")
+    if r.duration >= 0.24:
+        warn.append("duration at the edge of the search grid (stellar variability?)")
+    if ck["crowdsap"] is not None and ck["crowdsap"] < 0.8:
+        warn.append(f"only {100 * ck['crowdsap']:.0f} % of the aperture light is from the target (blend risk)")
+    if not np.isfinite(r.rstar):
+        warn.append("no star radius in the TIC (giant star or unreliable parameters)")
+    if r.spoc_same:
+        return "known to SPOC: the NASA pipeline found the same period (TCE, not a TOI yet)", warn
+    if warn:
+        return "weak candidate (" + "; ".join(warn) + ")", warn
+    return "candidate (passes these checks)" + (f", seen again in {len(seen)} other sector(s)" if seen else ""), warn
 
 
 def main():
@@ -178,6 +214,7 @@ def main():
     ap.add_argument("--results", default="results_hunt")
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--include_known", action="store_true", help="also vet known TOIs (to check the checks)")
+    ap.add_argument("--suffix", default="", help="suffix of the output csv (e.g. _all)")
     a = ap.parse_args()
     c = pd.read_csv(os.path.join(a.results, f"s{a.sector:04d}_candidates.csv"))
     sel = c[c.passes_jury & (c.new | a.include_known)].head(a.top)
@@ -187,18 +224,20 @@ def main():
     for _, r in sel.iterrows():
         try:
             ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
-            others, has_dv = other_sectors(r.tic, a.sector, r.period, r.duration, ck["depth"], os.path.join(a.folder, "other"))
+            others, has_dv, dvp = other_sectors(r.tic, a.sector, r.period, r.duration, ck["depth"], os.path.join(a.folder, "other"))
             rp = np.sqrt(max(ck["depth"], 0)) * (r.rstar if np.isfinite(r.rstar) else 1.0) * R_EARTH_PER_RSUN
             r = r.copy()
             r["rp_check"], r["spoc_any"], r["known_eb"], r["sector"] = rp, has_dv, known_eb(r.tic), a.sector
-            r["verdict"] = verdict(ck, rp, others)
+            r["spoc_periods"] = ";".join(f"{p:.4f}" for p in dvp)
+            r["spoc_same"] = any(any(abs(r.period / p - k) / k < 0.01 for k in (1, 0.5, 2, 1 / 3, 3)) for p in dvp if p > 0)
+            r["verdict"], _ = verdict(ck, rp, others, r)
             sheet(os.path.join(shdir, f"TIC{r.tic}_P{r.period:.3f}.png"), r, ck, arrays, others)
             rows.append({**r.to_dict(), **{f"vet_{k}": v for k, v in ck.items()},
                          "other_sectors": "; ".join(f"s{o['sector']}:SNR{o['snr']:.1f}/exp{o['expected_snr']:.1f}" for o in others)})
             print(f"TIC {r.tic} P={r.period:.4f} d: {r['verdict']}", flush=True)
         except Exception as err:
             print(f"TIC {r.tic}: vetting failed ({err!r})", flush=True)
-    out = os.path.join(a.results, f"s{a.sector:04d}_vetted.csv")
+    out = os.path.join(a.results, f"s{a.sector:04d}_vetted{a.suffix}.csv")
     pd.DataFrame(rows).to_csv(out, index=False)
     print("written", out)
 
