@@ -1,0 +1,11 @@
+{
+ "n_toi": 8,
+ "jury": 2,
+ "bls_sde9": 4,
+ "bls_sde7": 6,
+ "n_candidates": 1747,
+ "n_pass": 71,
+ "n_new_pass": 52,
+ "threshold": 0.5,
+ "n_pass_equal_alert_threshold": 1123
+}

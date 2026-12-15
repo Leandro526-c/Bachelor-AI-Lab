@@ -1,0 +1,67 @@
+{
+ "validation_auc": {
+  "J1_init": 0.9981567892222283,
+  "J2_init": 0.9980563836336747,
+  "J3_init": 0.9982152102675255,
+  "J4_init": 0.9978291311271974,
+  "J5_init": 0.9977828588008,
+  "J6_init": 0.9969937280452104,
+  "meta": 0.9985509079559459
+ },
+ "meta_weights": {
+  "bias": -5.333,
+  "J1_init": 1.603,
+  "J2_init": 0.626,
+  "J3_init": 2.068,
+  "J4_init": 0.875,
+  "J5_init": 0.649,
+  "J6_init": 0.192
+ },
+ "validation_accuracy_at_0.5": {
+  "noise": 0.9983333333333333,
+  "planet": 0.9715821812596006,
+  "binary": 0.9921259842519685,
+  "blended_binary": 0.906187624750499,
+  "contact": 1.0,
+  "pulsator": 0.9947643979057592
+ },
+ "init_vs_scratch": {},
+ "toi_exam": {
+  "n_planets": 23,
+  "n_false_positives": 42,
+  "auc": {
+   "J1_init": 0.7971014492753623,
+   "J2_init": 0.7691511387163561,
+   "J3_init": 0.7888198757763976,
+   "J4_init": 0.7629399585921325,
+   "J5_init": 0.7971014492753623,
+   "J6_init": 0.7867494824016563,
+   "meta": 0.7950310559006211,
+   "baseline_snr": 0.48757763975155277,
+   "baseline_shallow_depth": 0.515527950310559
+  },
+  "planets_kept_at_0.5": 0.7391304347826086,
+  "false_positives_rejected_at_0.5": 0.7619047619047619
+ },
+ "sector1": {
+  "n_known": 1,
+  "n_control": 1000,
+  "classical_sde9": {
+   "recovered": 1,
+   "control_alerts": 49
+  },
+  "bls_sde7_alone": {
+   "recovered": 1,
+   "control_alerts": 66
+  },
+  "judges_equal_alerts": {
+   "threshold": 8.038488571576296e-05,
+   "recovered": 1,
+   "control_alerts": 49
+  },
+  "judges_threshold_0p5": {
+   "recovered": 1,
+   "control_alerts": 1
+  }
+ }
+}
