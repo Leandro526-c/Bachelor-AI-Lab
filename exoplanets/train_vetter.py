@@ -124,7 +124,7 @@ def main():
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=total, pct_start=0.05)
     gen = torch.Generator(device=DEVICE); gen.manual_seed(a.seed)
-    pos_weight = torch.tensor((1 - yt.mean()) / yt.mean(), device=DEVICE)   # balance planets / impostors
+    pos_weight = ((1 - yt.mean()) / yt.mean()).detach().clone()   # balance planets / impostors
     print(f"{tag}: {settings}, {sum(p.numel() for p in model.parameters()) / 1e6:.2f} M parameters, "
           f"{n} training examples ({int(yt.sum())} planets), {len(xv)} validation, device {DEVICE}", flush=True)
 

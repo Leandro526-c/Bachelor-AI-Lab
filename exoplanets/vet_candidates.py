@@ -1,0 +1,207 @@
+"""Level 3, step 3 (level 4 of the plan): detailed checks of the NEW candidates that pass the jury.
+For each one, numbers that astronomers use to reject impostors, and a one-page "vetting sheet" (PNG):
+  1. implied radius of the companion (depth x star radius): above ~25 Earth radii (2.2 Jupiter) it is a star;
+  2. odd/even depth difference and secondary eclipse at phase 0.5, in sigma (binary star);
+  3. centroid shift: does the light centre move during the dip? (MOM_CENTR1/2 columns of the light curve).
+     If yes, the dip probably comes from a neighbouring star on the same pixels (blended binary);
+  4. crowding: CROWDSAP = fraction of the light in the aperture that comes from the target;
+  5. other sectors: is the same period seen again, with a similar depth, in the other sectors where the
+     star was observed? (a real planet must be; an instrumental artefact usually is not);
+  6. SPOC Data Validation files in any sector (already found by the NASA pipeline);
+  7. known eclipsing binary (TESS EB catalogue, Prsa et al. 2022, VizieR J/ApJS/258/16), if VizieR answers.
+A simple, explicit verdict is derived from these numbers; the sheet is what a human must look at.
+Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30
+"""
+import argparse, os, sys, urllib.request, urllib.parse
+import numpy as np, pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from astropy.io import fits
+from astropy.timeseries import BoxLeastSquares
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tess_s3
+import transit_search as ts
+
+R_EARTH_PER_RSUN = 109.1
+
+
+def load_full(path):
+    with fits.open(path, memmap=False) as h:
+        d = h[1].data
+        crowd, flfr = h[1].header.get("CROWDSAP"), h[1].header.get("FLFRCSAP")
+        ok = (d["QUALITY"] == 0) & np.isfinite(d["TIME"]) & np.isfinite(d["PDCSAP_FLUX"]) \
+            & np.isfinite(d["MOM_CENTR1"]) & np.isfinite(d["MOM_CENTR2"])
+        t = d["TIME"][ok].astype(float)
+        f = d["PDCSAP_FLUX"][ok].astype(float); f /= np.median(f)
+        cx, cy = d["MOM_CENTR1"][ok].astype(float), d["MOM_CENTR2"][ok].astype(float)
+    return t, f, cx, cy, crowd, flfr
+
+
+def running_median(t, y, window=1.0):
+    s = pd.Series(y, index=pd.to_timedelta(t - t[0], unit="D"))
+    return s.rolling(f"{int(window * 1440)}min", center=True, min_periods=10).median().values
+
+
+def depth_and_error(f, sel, ref):
+    if sel.sum() < 3 or ref.sum() < 10:
+        return np.nan, np.nan
+    d = np.median(f[ref]) - np.mean(f[sel])
+    e = 1.4826 * np.median(np.abs(f[ref] - np.median(f[ref]))) / np.sqrt(sel.sum())
+    return d, e
+
+
+def checks(path, P, t0, dur):
+    t, f, cx, cy, crowd, flfr = load_full(path)
+    trend = running_median(t, f)
+    fd = f / trend
+    cxd, cyd = cx - running_median(t, cx), cy - running_median(t, cy)
+    x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
+    intr = np.abs(x) < 0.4 * dur
+    near = (np.abs(x) > 0.75 * dur) & (np.abs(x) < 3 * dur)
+    ep = np.round((t - t0) / P).astype(int)
+    out = {}
+    out["depth"], out["depth_err"] = depth_and_error(fd, intr, near)
+    d_odd, e_odd = depth_and_error(fd, intr & (ep % 2 == 1), near)
+    d_even, e_even = depth_and_error(fd, intr & (ep % 2 == 0), near)
+    out["odd_even_sigma"] = abs(d_odd - d_even) / np.hypot(e_odd, e_even)
+    x2 = (((t - t0) / P) % 1 - 0.5) * P
+    sec, near2 = np.abs(x2) < 0.4 * dur, (np.abs(x2) > 0.75 * dur) & (np.abs(x2) < 3 * dur)
+    d2, e2 = depth_and_error(fd, sec, near2)
+    out["secondary_depth"], out["secondary_sigma"] = d2, d2 / e2 if e2 > 0 else np.nan
+    sx = 1.4826 * np.median(np.abs(cxd[near] - np.median(cxd[near]))) / np.sqrt(max(intr.sum(), 1))
+    sy = 1.4826 * np.median(np.abs(cyd[near] - np.median(cyd[near]))) / np.sqrt(max(intr.sum(), 1))
+    dx, dy = np.mean(cxd[intr]) - np.median(cxd[near]), np.mean(cyd[intr]) - np.median(cyd[near])
+    out["centroid_shift_pix"] = float(np.hypot(dx, dy))
+    out["centroid_sigma"] = float(np.hypot(dx / sx, dy / sy)) if sx > 0 and sy > 0 else np.nan
+    out["crowdsap"], out["flfrcsap"] = crowd, flfr
+    out["n_transits"] = int(len(np.unique(ep[intr])))
+    return out, (t, fd, x, x2, ep, cxd, cyd, intr)
+
+
+def other_sectors(tic, sector, P, dur, depth, folder, max_sectors=4):
+    """Look for the same period in other sectors. Returns (list of dicts, has_dv_any)."""
+    found, has_dv = [], False
+    for s in range(1, 110):
+        keys = tess_s3.list_keys(tess_s3.star_prefix(tic, s), suffix="")
+        if any(k.endswith("_dvt.fits") for k in keys):
+            has_dv = True
+        if s == sector:
+            continue
+        lc = [k for k in keys if k.endswith("-s_lc.fits")]
+        if lc and len(found) < max_sectors:
+            p = tess_s3.download(lc[:1], folder)[0]
+            if p is None:
+                continue
+            t, f, _ = ts.load_lc(p)
+            t, f = ts.detrend(t, f)
+            tb, fb, _ = ts.bin_lc(t, f)
+            sig = 1.4826 * np.median(np.abs(fb - np.median(fb)))
+            bls = BoxLeastSquares(tb, fb, np.full_like(fb, sig))
+            periods = np.linspace(0.99 * P, 1.01 * P, 400)
+            durs = np.clip(np.array([0.7, 1.0, 1.4]) * dur, 0.02, 0.9 * periods.min())
+            r = bls.power(periods, durs, objective="snr")
+            j = int(np.argmax(r.power))
+            st = bls.compute_stats(r.period[j], r.duration[j], r.transit_time[j])
+            dep, de = st["depth"]
+            n_in = dur * 144 * (tb[-1] - tb[0]) / P            # expected 10-min points in transit
+            found.append(dict(sector=s, period=float(r.period[j]), depth=float(dep), snr=float(dep / de) if de > 0 else 0.0,
+                              expected_snr=float(depth / sig * np.sqrt(max(n_in, 1)))))
+    return found, has_dv
+
+
+def known_eb(tic):
+    try:
+        url = "https://vizier.cds.unistra.fr/viz-bin/asu-tsv?" + urllib.parse.urlencode(
+            {"-source": "J/ApJS/258/16", "TIC": str(int(tic)), "-out.max": "5"})
+        txt = urllib.request.urlopen(url, timeout=30).read().decode(errors="ignore")
+        rows = [l for l in txt.splitlines() if l and not l.startswith("#") and str(int(tic)) in l]
+        return "yes" if rows else "no"
+    except Exception:
+        return "unknown"
+
+
+def sheet(fn, r, ck, arrays, others):
+    t, fd, x, x2, ep, cxd, cyd, intr = arrays
+    P, dur = r.period, r.duration
+    fig, axs = plt.subplots(2, 3, figsize=(15, 8))
+    w = np.abs(x) < 3 * dur
+    ax = axs[0, 0]
+    ax.plot(x[w] * 24, (fd[w] - 1) * 1e3, ".", ms=1.5, c="0.6")
+    for par, c, lab in ((1, "C0", "odd"), (0, "C3", "even")):
+        s = w & (ep % 2 == par)
+        b = np.linspace(-3 * dur, 3 * dur, 41); k = np.digitize(x[s], b)
+        m = [np.median(fd[s][k == i]) if np.sum(k == i) > 3 else np.nan for i in range(1, len(b))]
+        ax.plot(0.5 * (b[1:] + b[:-1]) * 24, (np.array(m) - 1) * 1e3, "-", c=c, label=lab)
+    ax.set_title("folded dip (odd / even)"); ax.set_xlabel("hours"); ax.set_ylabel("ppt"); ax.legend(frameon=False)
+    ax = axs[0, 1]
+    w2 = np.abs(x2) < 3 * dur
+    ax.plot(x2[w2] * 24, (fd[w2] - 1) * 1e3, ".", ms=1.5, c="0.6")
+    ax.set_title(f"phase 0.5: secondary {ck['secondary_sigma']:.1f} sigma"); ax.set_xlabel("hours")
+    ax = axs[0, 2]
+    ax.plot(x / P, (fd - 1) * 1e3, ".", ms=1, c="0.5"); ax.set_title("whole orbit"); ax.set_xlabel("phase")
+    ax = axs[1, 0]
+    ax.plot(t, (fd - 1) * 1e3, ".", ms=1, c="0.5"); ax.plot(t[intr], (fd[intr] - 1) * 1e3, ".", ms=2, c="C3")
+    ax.set_title("light curve, in-transit points in red"); ax.set_xlabel("BTJD")
+    ax = axs[1, 1]
+    ax.plot(cxd[~intr] * 1e3, cyd[~intr] * 1e3, ".", ms=1, c="0.7", label="out of transit")
+    ax.plot(cxd[intr] * 1e3, cyd[intr] * 1e3, ".", ms=2, c="C3", label="in transit")
+    ax.set_title(f"centroid (millipixel): shift {ck['centroid_sigma']:.1f} sigma"); ax.legend(frameon=False, fontsize=8)
+    ax = axs[1, 2]; ax.axis("off")
+    txt = [f"TIC {r.tic}   sector {r.sector}", f"P = {P:.5f} d, T0 = {r.t0:.4f} BTJD, duration {dur * 24:.2f} h",
+           f"depth {ck['depth'] * 1e6:.0f} +- {ck['depth_err'] * 1e6:.0f} ppm, {ck['n_transits']} transits",
+           f"jury probability {r.meta:.3f}, BLS SDE {r.sde:.1f}", f"R* = {r.rstar:.2f} Rsun -> Rp = {r.rp_check:.1f} Earth radii",
+           f"Tmag {r.tmag:.2f}, CROWDSAP {ck['crowdsap']}", f"odd/even {ck['odd_even_sigma']:.1f} sigma",
+           f"SPOC TCE in any sector: {r.spoc_any}", f"known EB (Prsa+2022): {r.known_eb}", "other sectors:"]
+    txt += [f"  s{o['sector']}: P {o['period']:.4f}, depth {o['depth'] * 1e6:.0f} ppm, SNR {o['snr']:.1f} (expected {o['expected_snr']:.1f})" for o in others] or ["  none with 2-min data"]
+    txt += [f"VERDICT: {r.verdict}"]
+    ax.text(0, 1, "\n".join(txt), va="top", family="monospace", fontsize=9)
+    fig.tight_layout(); fig.savefig(fn, dpi=110); plt.close(fig)
+
+
+def verdict(ck, rp, others):
+    if rp > 25 or ck["secondary_sigma"] > 3 or ck["odd_even_sigma"] > 3:
+        return "binary star (size, secondary eclipse or odd/even)"
+    if ck["centroid_sigma"] > 3:
+        return "probably a blended neighbour (centroid moves)"
+    seen = [o for o in others if o["snr"] >= 5 and 0.5 < o["depth"] / max(ck["depth"], 1e-9) < 2]
+    missing = [o for o in others if o["expected_snr"] >= 7 and o not in seen]
+    if missing and not seen:
+        return "not seen again in other sectors where it should be (artefact?)"
+    return "candidate (passes these checks)" + (f", seen again in {len(seen)} other sector(s)" if seen else "")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sector", type=int, required=True)
+    ap.add_argument("--folder", default="data/hunt")
+    ap.add_argument("--results", default="results_hunt")
+    ap.add_argument("--top", type=int, default=30)
+    ap.add_argument("--include_known", action="store_true", help="also vet known TOIs (to check the checks)")
+    a = ap.parse_args()
+    c = pd.read_csv(os.path.join(a.results, f"s{a.sector:04d}_candidates.csv"))
+    sel = c[c.passes_jury & (c.new | a.include_known)].head(a.top)
+    sdir = os.path.join(a.folder, f"s{a.sector:04d}")
+    shdir = os.path.join(a.results, f"s{a.sector:04d}_sheets"); os.makedirs(shdir, exist_ok=True)
+    rows = []
+    for _, r in sel.iterrows():
+        try:
+            ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
+            others, has_dv = other_sectors(r.tic, a.sector, r.period, r.duration, ck["depth"], os.path.join(a.folder, "other"))
+            rp = np.sqrt(max(ck["depth"], 0)) * (r.rstar if np.isfinite(r.rstar) else 1.0) * R_EARTH_PER_RSUN
+            r = r.copy()
+            r["rp_check"], r["spoc_any"], r["known_eb"], r["sector"] = rp, has_dv, known_eb(r.tic), a.sector
+            r["verdict"] = verdict(ck, rp, others)
+            sheet(os.path.join(shdir, f"TIC{r.tic}_P{r.period:.3f}.png"), r, ck, arrays, others)
+            rows.append({**r.to_dict(), **{f"vet_{k}": v for k, v in ck.items()},
+                         "other_sectors": "; ".join(f"s{o['sector']}:SNR{o['snr']:.1f}/exp{o['expected_snr']:.1f}" for o in others)})
+            print(f"TIC {r.tic} P={r.period:.4f} d: {r['verdict']}", flush=True)
+        except Exception as err:
+            print(f"TIC {r.tic}: vetting failed ({err!r})", flush=True)
+    out = os.path.join(a.results, f"s{a.sector:04d}_vetted.csv")
+    pd.DataFrame(rows).to_csv(out, index=False)
+    print("written", out)
+
+
+if __name__ == "__main__":
+    main()

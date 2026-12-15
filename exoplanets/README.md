@@ -18,5 +18,7 @@ A planet passing in front of its star makes a small periodic dip in the star's b
 | `transit_model.py`, `views.py`, `make_stock.py` | injected planets and binaries, folded multi-channel views, training stock |
 | `make_toi_test.py`, `get_level1_stars.py`, `make_candidates.py` | real exams (decided TOIs, sector-1 candidates); candidates for the hunt |
 | `train_vetter.py`, `evaluate_vetter.py` | the six judges adapted to vetting, meta-judge and exams |
+| `run_level3.ps1` | the hunt on the latest sectors in one command |
+| `hunt_sector.py`, `hunt_score.py`, `vet_candidates.py` | streamed search of a whole sector, jury + catalogue cross-match, detailed checks and vetting sheets |
 
 Light curves are not committed (`data/` is ignored); they are re-downloaded by the scripts.
