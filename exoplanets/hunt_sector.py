@@ -6,7 +6,8 @@ views for every candidate (make_candidates.candidates_of). Light curves of stars
 "threshold crossing event" in this sector (Data Validation files *_dvt.fits next to the light curve): those
 signals were already found by the official NASA pipeline.
 Resumable: chunks already done are skipped.
-Usage: python hunt_sector.py --sector 109 --folder data/hunt --cores 18
+With --usp: ultra-short-period search (usp_search.py, 0.15-0.55 d); use another --folder (e.g. data/hunt_usp).
+Usage: python hunt_sector.py --sector 109 --folder data/hunt --cores 18 [--usp]
 """
 import argparse, glob, json, os, sys, time
 import numpy as np
@@ -24,6 +25,7 @@ def main():
     ap.add_argument("--cores", type=int, default=os.cpu_count())
     ap.add_argument("--sde_min", type=float, default=7.0)
     ap.add_argument("--max_stars", type=int, default=None, help="for tests")
+    ap.add_argument("--usp", action="store_true", help="ultra-short-period search")
     a = ap.parse_args()
     sdir = os.path.join(a.folder, f"s{a.sector:04d}")
     lcdir, chdir = os.path.join(sdir, "lc"), os.path.join(sdir, "chunks")
@@ -48,7 +50,7 @@ def main():
                 continue
             paths = [p for p in tess_s3.download(keys, lcdir) if p]
             rows = []
-            for r in pool.imap_unordered(candidates_of, [(p, a.sde_min, 7.0) for p in paths], chunksize=2):
+            for r in pool.imap_unordered(candidates_of, [(p, a.sde_min, 7.0, a.usp) for p in paths], chunksize=2):
                 rows += r
             keep = {r["lc_file"] for r in rows}
             for p in paths:

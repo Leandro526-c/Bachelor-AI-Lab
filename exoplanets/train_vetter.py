@@ -9,6 +9,8 @@ the stem is rebuilt, but the weights that read the counts are copied with a minu
 that read the folded dip (and onto the significance channel for the families with a background): the
 dip is shown to the judge as a bump. With --scratch, the same architecture starts from random weights:
 comparing both answers "does what the judge learned on bumps help here?".
+If --init is a vetting judge saved by this script (e.g. models_vet/J1_init.pt), it is fine-tuned as it is
+(used for the ultra-short-period judges, models_usp/).
 
 Usage: python train_vetter.py --family J1 --init ../bump_hunt_v2/models_turnon/J1_best.pt \
            --train stocks/vet_train.npz --val stocks/vet_val.npz --out models_vet [--scratch]
@@ -36,6 +38,15 @@ TRANSFER = {"raw": {0: (0, -1.0), 5: (1, 1.0)},
 def build_vetter(family, init_path, scratch=False, seed=0):
     torch.manual_seed(seed)
     ck = torch.load(init_path, map_location="cpu", weights_only=False)
+    if "channels" in ck:                                   # already a vetting judge: fine-tune it as it is
+        if ck["family"] != family:
+            raise SystemExit(f"{init_path} is a {ck['family']} judge, not {family}")
+        settings = dict(ck["settings"])
+        model = build(settings)
+        q = settings["width"] // 4
+        model.stem = nn.ModuleList([nn.Conv1d(len(ck["channels"]), q, k, padding=k // 2) for k in (3, 5, 9, 15)])
+        model.load_state_dict(ck["state"])
+        return model, settings, list(ck["channels"])
     settings = dict(ck["settings"])
     if settings["family"] != family:
         raise SystemExit(f"{init_path} is a {settings['family']} model, not {family}")

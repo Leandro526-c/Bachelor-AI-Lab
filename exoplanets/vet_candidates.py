@@ -9,8 +9,15 @@ For each one, numbers that astronomers use to reject impostors, and a one-page "
      star was observed? (a real planet must be; an instrumental artefact usually is not);
   6. SPOC Data Validation files in any sector (already found by the NASA pipeline);
   7. known eclipsing binary (TESS EB catalogue, Prsa et al. 2022, VizieR J/ApJS/258/16), if VizieR answers.
+  8. variability (added after level 4): Lomb-Scargle of the light curve with the transits masked; if the
+     candidate period is 1-4 times the main variability period (or half of it), the "dip" is probably the
+     star pulsating or a contact binary (TIC 166870522 in level 4);
+  9. similar "secondary": if the eclipse at phase 0.5 has 0.5-2 times the depth of the transit, the true period
+     may be half the BLS period (TOI-2431 b was found at twice its period): the checks are redone at P/2, where
+     a binary with unequal eclipses then fails the odd/even test.
 A simple, explicit verdict is derived from these numbers; the sheet is what a human must look at.
-Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30
+With --usp: settings of the ultra-short-period search (usp_search.py) for the other-sector search.
+Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30 [--usp]
 """
 import argparse, os, re, sys, urllib.request, urllib.parse
 import numpy as np, pandas as pd
@@ -18,12 +25,45 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from astropy.io import fits
-from astropy.timeseries import BoxLeastSquares
+from astropy.timeseries import BoxLeastSquares, LombScargle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tess_s3
 import transit_search as ts
+import usp_search as us
 
 R_EARTH_PER_RSUN = 109.1
+MODE = dict(window=ts.WINDOW, bin_min=ts.BIN_MIN, dur_max=0.24)     # changed by --usp
+
+
+def variability(t, fd, P, t0, dur, n_peaks=5):
+    """Variability with the transits masked: the n_peaks strongest separate Lomb-Scargle periods. Returns
+    (period, semi-amplitude, ratio candidate/variability) for the first of them whose period, times 0.5-4,
+    equals the candidate period (within 0.5 %); else the strongest peak with ratio None."""
+    x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
+    m = np.abs(x) > 0.75 * dur
+    tt, ff = t[m], fd[m]
+    if len(tt) < 200:
+        return np.nan, np.nan, None
+    ls = LombScargle(tt, ff)
+    fr, pw = ls.autopower(minimum_frequency=1 / 15, maximum_frequency=72, samples_per_peak=10)
+    peaks = []
+    for j in np.argsort(-pw):
+        if all(abs(fr[j] / fr[i] - 1) > 0.02 for i in peaks):
+            peaks.append(j)
+        if len(peaks) == n_peaks:
+            break
+    grid = np.linspace(0, 1, 200)
+    best = None
+    for j in peaks:
+        pv = 1 / fr[j]
+        mod = ls.model(tt.min() + grid * pv, fr[j])
+        amp = float((mod.max() - mod.min()) / 2)
+        if best is None:
+            best = (float(pv), amp, None)
+        for k in (0.5, 1, 2, 3, 4):
+            if abs(P / (k * pv) - 1) < 0.005:
+                return float(pv), amp, k
+    return best
 
 
 def load_full(path):
@@ -76,6 +116,7 @@ def checks(path, P, t0, dur):
     out["centroid_sigma"] = float(np.hypot(dx / sx, dy / sy)) if sx > 0 and sy > 0 else np.nan
     out["crowdsap"], out["flfrcsap"] = crowd, flfr
     out["n_transits"] = int(len(np.unique(ep[intr])))
+    out["var_period"], out["var_amplitude"], out["var_ratio"] = variability(t, fd, P, t0, dur)
     return out, (t, fd, x, x2, ep, cxd, cyd, intr)
 
 
@@ -111,8 +152,8 @@ def other_sectors(tic, sector, P, dur, depth, folder, max_sectors=4):
             if p is None:
                 continue
             t, f, _ = ts.load_lc(p)
-            t, f = ts.detrend(t, f)
-            tb, fb, _ = ts.bin_lc(t, f)
+            t, f = ts.detrend(t, f, window=MODE["window"])
+            tb, fb, _ = ts.bin_lc(t, f, MODE["bin_min"])
             sig = 1.4826 * np.median(np.abs(fb - np.median(fb)))
             bls = BoxLeastSquares(tb, fb, np.full_like(fb, sig))
             periods = np.linspace(0.99 * P, 1.01 * P, 400)
@@ -121,7 +162,7 @@ def other_sectors(tic, sector, P, dur, depth, folder, max_sectors=4):
             j = int(np.argmax(r.power))
             st = bls.compute_stats(r.period[j], r.duration[j], r.transit_time[j])
             dep, de = st["depth"]
-            n_in = dur * 144 * (tb[-1] - tb[0]) / P            # expected 10-min points in transit
+            n_in = dur * 1440 / MODE["bin_min"] * (tb[-1] - tb[0]) / P   # expected binned points in transit
             found.append(dict(sector=s, period=float(r.period[j]), depth=float(dep), snr=float(dep / de) if de > 0 else 0.0,
                               expected_snr=float(depth / sig * np.sqrt(max(n_in, 1)))))
     return found, has_dv, sorted(dv_periods)
@@ -184,6 +225,9 @@ def verdict(ck, rp, others, r):
         return "rejected: binary star (size, secondary eclipse or odd/even)", []
     if ck["centroid_sigma"] > 3:
         return "rejected: probably a blended neighbour (centroid moves)", []
+    if ck.get("var_ratio") is not None and ck["var_amplitude"] > 0.3 * ck["depth"]:
+        return (f"rejected: variable star (period = {ck['var_ratio']:g} x the variability period "
+                f"{ck['var_period']:.4f} d, amplitude {1e6 * ck['var_amplitude']:.0f} ppm)"), []
     seen = [o for o in others if o["snr"] >= 5 and 0.5 < o["depth"] / max(ck["depth"], 1e-9) < 2]
     missing = [o for o in others if o["expected_snr"] >= 7 and o not in seen]
     if missing and not seen:
@@ -194,7 +238,7 @@ def verdict(ck, rp, others, r):
         warn.append("single transit in this sector: period not measured")
     if too_strong:
         warn.append("other sectors show a much stronger signal than expected (another phenomenon?)")
-    if r.duration >= 0.24:
+    if r.duration >= MODE["dur_max"]:
         warn.append("duration at the edge of the search grid (stellar variability?)")
     if ck["crowdsap"] is not None and ck["crowdsap"] < 0.8:
         warn.append(f"only {100 * ck['crowdsap']:.0f} % of the aperture light is from the target (blend risk)")
@@ -220,7 +264,10 @@ def main():
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--include_known", action="store_true", help="also vet known TOIs (to check the checks)")
     ap.add_argument("--suffix", default="", help="suffix of the output csv (e.g. _all)")
+    ap.add_argument("--usp", action="store_true", help="ultra-short-period candidates (usp_search settings)")
     a = ap.parse_args()
+    if a.usp:
+        MODE.update(window=us.WINDOW, bin_min=us.BIN_MIN, dur_max=0.9 * us.DURATIONS.max())
     c = pd.read_csv(os.path.join(a.results, f"s{a.sector:04d}_candidates.csv"))
     sel = c[c.passes_jury & (c.new | a.include_known)].head(a.top)
     sdir = os.path.join(a.folder, f"s{a.sector:04d}")
@@ -229,6 +276,10 @@ def main():
     for _, r in sel.iterrows():
         try:
             ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
+            halved = False
+            if ck["secondary_sigma"] > 3 and 0.5 < ck["secondary_depth"] / max(ck["depth"], 1e-9) < 2:
+                r = r.copy(); r["period"] = r.period / 2; halved = True       # equal "eclipses": true period is P/2
+                ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
             others, has_dv, dvp = other_sectors(r.tic, a.sector, r.period, r.duration, ck["depth"], os.path.join(a.folder, "other"))
             rp = np.sqrt(max(ck["depth"], 0)) * (r.rstar if np.isfinite(r.rstar) else 1.0) * R_EARTH_PER_RSUN
             r = r.copy()
@@ -236,6 +287,7 @@ def main():
             r["spoc_periods"] = ";".join(f"{p:.4f}" for p in dvp)
             r["spoc_same"] = any(any(abs(r.period / p - k) / k < 0.01 for k in (1, 0.5, 2, 1 / 3, 3)) for p in dvp if p > 0)
             r["verdict"], _ = verdict(ck, rp, others, r)
+            r["period_halved"] = halved
             sheet(os.path.join(shdir, f"TIC{r.tic}_P{r.period:.3f}.png"), r, ck, arrays, others)
             rows.append({**r.to_dict(), **{f"vet_{k}": v for k, v in ck.items()},
                          "other_sectors": "; ".join(f"s{o['sector']}:SNR{o['snr']:.1f}/exp{o['expected_snr']:.1f}" for o in others)})

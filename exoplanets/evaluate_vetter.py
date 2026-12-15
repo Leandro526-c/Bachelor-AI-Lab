@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--sector1", default=None)
     ap.add_argument("--level1", default="results_level1")
     ap.add_argument("--out", default="results_level2")
+    ap.add_argument("--usp", action="store_true", help="ultra-short-period judges: sector-1 known planets with P < 0.55 d")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     summary = {}
@@ -84,7 +85,8 @@ def main():
     summary["meta_weights"] = dict(zip(["bias"] + jury, np.round(meta[2], 3).tolist()))
     kinds = dv["kind"]
     summary["validation_accuracy_at_0.5"] = {n: float(np.mean((pv[kinds == k] > 0.5) == (k == 1)))
-                                             for n, k in [("noise", 0), ("planet", 1), ("binary", 2), ("blended_binary", 3)]}
+                                             for n, k in [("noise", 0), ("planet", 1), ("binary", 2), ("blended_binary", 3),
+                                                          ("contact", 4), ("pulsator", 5)] if np.any(kinds == k)}
     np.savez(os.path.join(a.out, "meta_judge.npz"), mu=meta[0], sd=meta[1], w=meta[2], jury=np.array(jury))
 
     # 2. learning curves, init vs scratch
@@ -134,7 +136,7 @@ def main():
         p1 = meta_prob(np.c_[[s1[j] for j in jury]].T, meta)
         sel = pd.read_csv(os.path.join(a.level1, "selection_sector1.csv"))
         known = pd.read_csv(os.path.join(a.level1, "known_planets_sector1.csv"))
-        known = known[known.period < 13.5]
+        known = known[known.period < (0.55 if a.usp else 13.5)]
         ctrl = set(sel[sel.group == "control"].tic)
         c = pd.DataFrame(dict(tic=d1["tic"], period=d1["period"], sde=d1["sde"], snr=d1["snr_bls"], meta=p1))
 

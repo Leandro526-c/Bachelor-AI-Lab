@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--level2", default="results_level2")
     ap.add_argument("--out", default="results_hunt")
     ap.add_argument("--threshold", type=float, default=0.5)
+    ap.add_argument("--ref_period", type=float, nargs=2, default=[0.0, 13.5],
+                    help="period range of the sector TOIs used for the recovery check (USP hunt: 0 0.55)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     d = np.load(os.path.join(a.folder, f"s{a.sector:04d}", "candidates.npz"), allow_pickle=True)
@@ -98,12 +100,12 @@ def main():
     # recovery check on real data: TOIs of the searched stars (not false positives), P < 13.5 d
     listing = json.load(open(os.path.join(a.folder, f"s{a.sector:04d}", "listing.json")))
     tics = {int(k.split("-")[-3]) for k in listing["lc"]}
-    ref = toi[toi.tid.isin(tics) & ~toi.tfopwg_disp.isin(["FP", "FA"]) & (toi.pl_orbper < 13.5)]
+    ref = toi[toi.tid.isin(tics) & ~toi.tfopwg_disp.isin(["FP", "FA"]) & toi.pl_orbper.between(*a.ref_period)]
     def recovered(sub):
         return sum(any(period_match(p, q.pl_orbper) for p in sub[sub.tic == q.tid].period) for _, q in ref.iterrows())
     rec = dict(n_toi=len(ref), jury=recovered(J), bls_sde9=recovered(c[(c.sde >= 9) & (c.snr_bls >= 7)]),
                bls_sde7=recovered(c))
-    print(f"TOIs of this sector's stars (P < 13.5 d, not FP/FA): {rec['n_toi']}; found by BLS SDE>=9: {rec['bls_sde9']}, "
+    print(f"TOIs of this sector's stars ({a.ref_period[0]}-{a.ref_period[1]} d, not FP/FA): {rec['n_toi']}; found by BLS SDE>=9: {rec['bls_sde9']}, "
           f"BLS SDE>=7: {rec['bls_sde7']}, BLS SDE>=7 + jury: {rec['jury']}")
     json.dump(rec | dict(n_candidates=len(c), n_pass=len(J), n_new_pass=int(J.new.sum()), threshold=thr,
                          n_pass_equal_alert_threshold=int((c.meta >= thr_equal).sum()) if np.isfinite(thr_equal) else None),
