@@ -64,7 +64,7 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
-### 2026-12-15 17:35 — J/psi + Upsilon control on the three 2016 streams: real same-collision pairs rise from 128 to 230, but the background triples, so the precision does not improve
+### 2026-12-15 17:25 — J/psi + Upsilon control on the three 2016 streams: real same-collision pairs rise from 128 to 230, but the background triples, so the precision does not improve
 - **Status:** done (result kept; the J/psi Upsilon pair mass is still blind)
 - **Summary:** with the DoubleMuon and Charmonium streams added to MuOnia, the number of real J/psi + Upsilon(1S) pairs produced in the same collision goes from about 130 to about 230. The number of J/psi + random dimuon combinations grows faster (×3), so the relative uncertainty stays at about 27 % and the significance of the J/psi + Upsilon(1S) term goes from 4.9 to 4.5. The added streams mostly bring background; the selection must be tightened before the method is frozen.
 - **Why:** follow-up of the 14:35 entry: count the real pairs in the combined sample.
