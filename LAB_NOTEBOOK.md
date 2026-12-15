@@ -64,7 +64,7 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
-### 2026-12-15 20:05 — J/psi + Upsilon, background built by components: better than event mixing, but the background just above threshold is known only to about a factor of two so far
+### 2026-12-15 19:59 — J/psi + Upsilon, background built by components: better than event mixing, but the background just above threshold is known only to about a factor of two so far
 - **Status:** done (method kept as the basis of the background model; refinement needed near threshold; the J/psi Upsilon pair mass is still blind)
 - **Summary:** following the failure of pure event mixing (entry 19:50), the background in the search window is now built from its four kinds of combinations (real J/psi + real Upsilon, real J/psi + fake Upsilon, fake J/psi + real Upsilon, fake + fake). Their numbers come from the 2-D mass fit and their shapes from the matching signal-free regions. Tested on two pseudo-search windows where the answer can be looked at, it describes the data much better than mixing, but the few events just above threshold are not well predicted (0 seen for 4.1 predicted in one test, 4 seen for 1.4 in the other). The collimated four-muon systems responsible for this become rarer as the Upsilon-side mass increases, which the method does not yet take into account. In the real search window the predicted background below Q = 1.5 GeV is about 5 events (mixing alone: 2).
 - **Why:** step 4 of the plan; method proposed at 19:50 and approved by Leandro (19:54).
