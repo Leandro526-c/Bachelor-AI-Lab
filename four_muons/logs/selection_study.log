@@ -1,0 +1,51 @@
+reference: {"jpsi_yield": [838963.6082759225, 972.3521835127981], "jpsi_mean": 3.0930366822243283, "ups1_yield": [58002.87031791675, 410.64477027093653], "ups1_mean": 9.443256983216513, "ups1_sigma": 0.08152177183838923, "narrow_window_jpsi": [3.0030366822243284, 3.183036682224328], "narrow_window_ups1": [9.280213439539734, 9.60630052689329], "background_window_events": 2888}
+prompt J/psi dxy efficiency: {0.1: 0.9972, 0.05: 0.99, 0.03: 0.983, 0.02: 0.9772, 0.015: 0.9649, 0.01: 0.9076}
+single {}  eps J/psi(prompt) 1.000 (incl. 1.000)  eps Ups 1.000  eps sig 1.000  bkg kept 1.000 (2888)  F 1.000
+single {"medium": 1}  eps J/psi(prompt) 0.922 (incl. 0.922)  eps Ups 0.949  eps sig 0.875  bkg kept 0.402 (1160)  F 1.380
+single {"global": 1}  eps J/psi(prompt) 0.976 (incl. 0.976)  eps Ups 0.996  eps sig 0.972  bkg kept 0.376 (1087)  F 1.584
+single {"dxy": 0.1}  eps J/psi(prompt) 0.997 (incl. 0.967)  eps Ups 1.000  eps sig 0.998  bkg kept 0.937 (2707)  F 1.030
+single {"dxy": 0.05}  eps J/psi(prompt) 0.990 (incl. 0.874)  eps Ups 1.015  eps sig 1.005  bkg kept 0.757 (2185)  F 1.155
+single {"dxy": 0.03}  eps J/psi(prompt) 0.983 (incl. 0.773)  eps Ups 0.998  eps sig 0.981  bkg kept 0.595 (1718)  F 1.272
+single {"dxy": 0.02}  eps J/psi(prompt) 0.977 (incl. 0.684)  eps Ups 0.996  eps sig 0.973  bkg kept 0.459 (1325)  F 1.437
+single {"dxy": 0.015}  eps J/psi(prompt) 0.965 (incl. 0.617)  eps Ups 0.977  eps sig 0.943  bkg kept 0.367 (1059)  F 1.556
+single {"dxy": 0.01}  eps J/psi(prompt) 0.908 (incl. 0.514)  eps Ups 0.909  eps sig 0.825  bkg kept 0.240 (693)  F 1.684
+single {"iso": 1.0}  eps J/psi(prompt) 0.588 (incl. 0.588)  eps Ups 0.862  eps sig 0.507  bkg kept 0.247 (714)  F 1.020
+single {"iso": 0.5}  eps J/psi(prompt) 0.373 (incl. 0.373)  eps Ups 0.644  eps sig 0.240  bkg kept 0.096 (276)  F 0.777
+single {"pt": 2.5}  eps J/psi(prompt) 1.000 (incl. 1.000)  eps Ups 1.000  eps sig 1.000  bkg kept 1.000 (2888)  F 1.000
+single {"pt": 3.0}  eps J/psi(prompt) 1.000 (incl. 1.000)  eps Ups 1.000  eps sig 1.000  bkg kept 1.000 (2888)  F 1.000
+single {"pt": 3.5}  eps J/psi(prompt) 0.868 (incl. 0.868)  eps Ups 0.884  eps sig 0.768  bkg kept 0.598 (1728)  F 0.992
+single {"dzpair": 0.1}  eps J/psi(prompt) 0.842 (incl. 0.842)  eps Ups 0.970  eps sig 0.817  bkg kept 0.700 (2021)  F 0.976
+single {"dzpair": 0.05}  eps J/psi(prompt) 0.692 (incl. 0.692)  eps Ups 0.946  eps sig 0.654  bkg kept 0.470 (1358)  F 0.954
+grid {"global": 1, "dxy": 0.01}  eps J/psi(prompt) 0.886 (incl. 0.500)  eps Ups 0.897  eps sig 0.795  bkg kept 0.095 (273)  F 2.586
+grid {"global": 1, "medium": 1, "dxy": 0.01}  eps J/psi(prompt) 0.811 (incl. 0.456)  eps Ups 0.849  eps sig 0.688  bkg kept 0.077 (221)  F 2.488
+grid {"global": 1, "dxy": 0.015}  eps J/psi(prompt) 0.942 (incl. 0.596)  eps Ups 0.965  eps sig 0.909  bkg kept 0.145 (418)  F 2.390
+grid {"global": 1, "medium": 1, "dxy": 0.015}  eps J/psi(prompt) 0.862 (incl. 0.553)  eps Ups 0.912  eps sig 0.787  bkg kept 0.117 (338)  F 2.299
+grid {"medium": 1, "dxy": 0.01}  eps J/psi(prompt) 0.837 (incl. 0.470)  eps Ups 0.862  eps sig 0.721  bkg kept 0.107 (310)  F 2.201
+grid {"global": 1, "dxy": 0.02}  eps J/psi(prompt) 0.954 (incl. 0.659)  eps Ups 0.983  eps sig 0.938  bkg kept 0.183 (529)  F 2.191
+grid {"global": 1, "medium": 1, "dxy": 0.02}  eps J/psi(prompt) 0.873 (incl. 0.613)  eps Ups 0.929  eps sig 0.811  bkg kept 0.147 (425)  F 2.114
+grid {"medium": 1, "dxy": 0.015}  eps J/psi(prompt) 0.890 (incl. 0.570)  eps Ups 0.926  eps sig 0.824  bkg kept 0.161 (465)  F 2.053
+grid {"global": 1, "dxy": 0.03}  eps J/psi(prompt) 0.960 (incl. 0.743)  eps Ups 0.985  eps sig 0.945  bkg kept 0.235 (680)  F 1.947
+grid {"medium": 1, "dxy": 0.02}  eps J/psi(prompt) 0.901 (incl. 0.632)  eps Ups 0.944  eps sig 0.851  bkg kept 0.200 (577)  F 1.905
+grid {"global": 1, "medium": 1, "dxy": 0.03}  eps J/psi(prompt) 0.878 (incl. 0.693)  eps Ups 0.930  eps sig 0.817  bkg kept 0.189 (547)  F 1.877
+grid {"global": 1, "dxy": 0.05}  eps J/psi(prompt) 0.966 (incl. 0.840)  eps Ups 0.990  eps sig 0.957  bkg kept 0.292 (842)  F 1.772
+grid {"global": 1, "medium": 1, "dxy": 0.05}  eps J/psi(prompt) 0.885 (incl. 0.782)  eps Ups 0.938  eps sig 0.830  bkg kept 0.230 (665)  F 1.729
+grid {"medium": 1, "dxy": 0.03}  eps J/psi(prompt) 0.907 (incl. 0.714)  eps Ups 0.946  eps sig 0.858  bkg kept 0.255 (735)  F 1.700
+grid {"dxy": 0.01}  eps J/psi(prompt) 0.908 (incl. 0.514)  eps Ups 0.909  eps sig 0.825  bkg kept 0.240 (693)  F 1.684
+grid {"global": 1}  eps J/psi(prompt) 0.976 (incl. 0.976)  eps Ups 0.996  eps sig 0.972  bkg kept 0.376 (1087)  F 1.584
+grid {"dxy": 0.015}  eps J/psi(prompt) 0.965 (incl. 0.617)  eps Ups 0.977  eps sig 0.943  bkg kept 0.367 (1059)  F 1.556
+grid {"medium": 1, "dxy": 0.05}  eps J/psi(prompt) 0.913 (incl. 0.806)  eps Ups 0.948  eps sig 0.866  bkg kept 0.314 (906)  F 1.546
+grid {"global": 1, "medium": 1}  eps J/psi(prompt) 0.894 (incl. 0.894)  eps Ups 0.937  eps sig 0.837  bkg kept 0.294 (850)  F 1.543
+grid {"dxy": 0.02}  eps J/psi(prompt) 0.977 (incl. 0.684)  eps Ups 0.996  eps sig 0.973  bkg kept 0.459 (1325)  F 1.437
+grid {"medium": 1}  eps J/psi(prompt) 0.922 (incl. 0.922)  eps Ups 0.949  eps sig 0.875  bkg kept 0.402 (1160)  F 1.380
+grid {"dxy": 0.03}  eps J/psi(prompt) 0.983 (incl. 0.773)  eps Ups 0.998  eps sig 0.981  bkg kept 0.595 (1718)  F 1.272
+grid {"dxy": 0.05}  eps J/psi(prompt) 0.990 (incl. 0.874)  eps Ups 1.015  eps sig 1.005  bkg kept 0.757 (2185)  F 1.155
+grid {}  eps J/psi(prompt) 1.000 (incl. 1.000)  eps Ups 1.000  eps sig 1.000  bkg kept 1.000 (2888)  F 1.000
+dz_AB < 0.3 background kept 1.000, same-vertex efficiency (proxy) 1.000
+dz_AB < 0.2 background kept 0.989, same-vertex efficiency (proxy) 0.997
+dz_AB < 0.1 background kept 0.920, same-vertex efficiency (proxy) 0.906
+dz_AB < 0.05 background kept 0.760, same-vertex efficiency (proxy) 0.770
+trigger groups: {"quad_muon": {"fraction_of_window_events": 0.20221606648199447, "fraction_of_all_candidates": 0.19351704160020533}, "dimuon_plus_muon": {"fraction_of_window_events": 0.7586565096952909, "fraction_of_all_candidates": 0.6926095007608676}, "jpsi_dimuon": {"fraction_of_window_events": 0.4615650969529086, "fraction_of_all_candidates": 0.3452505362741323}, "upsilon_dimuon": {"fraction_of_window_events": 0.08275623268698061, "fraction_of_all_candidates": 0.07021982655886182}, "high_pt_double_muon": {"fraction_of_window_events": 0.0716759002770083, "fraction_of_all_candidates": 0.06763471022862695}}
+
+real	0m38.886s
+user	2m9.546s
+sys	0m3.165s
