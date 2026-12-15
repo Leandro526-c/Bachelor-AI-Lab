@@ -1,0 +1,11 @@
+p(m_B): {"8.00": 0.017118677320347483, "8.90": 0.013782138172920346, "9.45": 0.012067938234971085, "10.00": 0.010564663734703685, "10.80": 0.008703054143540652, "11.50": 0.007343307097895091}
+p_cont(m_A, m_B): {"mA=2.75,mB=8.50": 0.0835, "mA=2.75,mB=9.45": 0.0699, "mA=2.75,mB=10.50": 0.0573, "mA=3.09,mB=8.50": 0.1038, "mA=3.09,mB=9.45": 0.0872, "mA=3.09,mB=10.50": 0.0717, "mA=3.45,mB=8.50": 0.1295, "mA=3.45,mB=9.45": 0.1093, "mA=3.45,mB=10.50": 0.0902}
+closure_mB uncorrected seen 329.0 predicted 317.5 chi2 24.9/13 | Q<1.5: seen 0, predicted 4.14 +- 1.17, mixing 0.71
+closure_mB corrected seen 329.0 predicted 317.5 chi2 24.0/13 | Q<1.5: seen 0, predicted 3.14 +- 1.08, mixing 0.71
+closure_mA uncorrected seen 19.0 predicted 22.0 chi2 2.3/3 | Q<1.5: seen 4, predicted 1.39 +- 0.39, mixing 0.17
+closure_mA corrected seen 19.0 predicted 22.0 chi2 2.0/3 | Q<1.5: seen 4, predicted 1.78 +- 0.52, mixing 0.17
+signal window nominal Q<1.5: 4.72 +- 0.98 (stat)
+signal window uncorrected Q<1.5: 4.84 +- 1.07 (stat)
+signal window only_m_B_correction Q<1.5: 4.60 +- 1.03 (stat)
+signal window JU_collimated_like_Jc Q<1.5: 4.44 +- 1.03 (stat)
+signal window, Q < 1.5 GeV: 4.72 +- 0.98 (stat) +- 1.61 (syst); systematics {"correction_on_off": 0.12, "JU_collimated_like_Jc": 0.28, "closure_mB_residual_on_Jc_JU": 0.45, "closure_mA_residual_on_cU_cc": 1.52}; mixing alone 2.10
