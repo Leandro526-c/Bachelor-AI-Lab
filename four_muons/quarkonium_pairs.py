@@ -37,10 +37,10 @@ def mass(p):
     return np.sqrt(np.maximum(p[..., 0] ** 2 - p[..., 1] ** 2 - p[..., 2] ** 2 - p[..., 3] ** 2, 0))
 
 
-def iter_events(skims, trigger):
+def iter_events(skims, trigger, only=None):
     """Yields (event dict, file info). One file at a time, arrays decompressed once, and a vectorized pre-selection
     (>= 4 good muons) so that the Python loop only runs on a small fraction of the events."""
-    for f in sorted(Path(skims).glob("*.npz")):
+    for f in sorted(Path(skims).glob(only or "*.npz")):
         d = np.load(f)
         meta = json.loads(str(d["info"]))
         if meta["events_kept"] == 0:
