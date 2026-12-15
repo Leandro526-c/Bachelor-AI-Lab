@@ -24,5 +24,6 @@ A planet passing in front of its star makes a small periodic dip in the star's b
 | `hand_check.py` | level 4 hand checks of the last survivors: dips at data-segment edges, depth at predicted transit times in the neighbouring sectors, joint BLS, pulsation periods |
 | `usp_search.py`, `usp_validation.py`, `usp_recovery.py` | ultra-short-period track (P < 0.5 d): search with 4-min bins and short boxes, recovery of known short-period TOIs, false alarms on control stars |
 | `run_usp.ps1` | the USP track on the compute PC in one command: stocks with contact binaries and pulsators, fine-tuned judges, exams, hunt of sectors 107-109, vetting (`--usp` options of the level 2-3 scripts) |
+| `run_more_sectors.ps1` | more sectors with the already trained judges (default 106, 105, 104; `-Sectors`, `-Tracks both/normal/usp`): normal and USP hunts, jury, vetting of every new signal; restartable |
 
 Light curves are not committed (`data/` is ignored); they are re-downloaded by the scripts.
