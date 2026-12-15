@@ -10,8 +10,9 @@ For each one, numbers that astronomers use to reject impostors, and a one-page "
   6. SPOC Data Validation files in any sector (already found by the NASA pipeline);
   7. known eclipsing binary (TESS EB catalogue, Prsa et al. 2022, VizieR J/ApJS/258/16), if VizieR answers.
   8. variability (added after level 4): Lomb-Scargle of the light curve with the transits masked; if the
-     candidate period is 1-4 times the main variability period (or half of it), the "dip" is probably the
-     star pulsating or a contact binary (TIC 166870522 in level 4);
+     candidate period is 1-6 times one of the 5 main variability periods (or half of one), the "dip" is
+     probably the star pulsating or a contact binary (TIC 166870522 in level 4); a strong brightening at
+     phase 0.5 (< -5 sigma) also marks a variable star (a planet cannot brighten its star there);
   9. similar "secondary": if the eclipse at phase 0.5 has 0.5-2 times the depth of the transit, the true period
      may be half the BLS period (TOI-2431 b was found at twice its period): the checks are redone at P/2, where
      a binary with unequal eclipses then fails the odd/even test.
@@ -32,12 +33,12 @@ import transit_search as ts
 import usp_search as us
 
 R_EARTH_PER_RSUN = 109.1
-MODE = dict(window=ts.WINDOW, bin_min=ts.BIN_MIN, dur_max=0.24)     # changed by --usp
+MODE = dict(window=ts.WINDOW, bin_min=ts.BIN_MIN, dur_max=0.24, centroid_max=3.0)     # changed by --usp
 
 
 def variability(t, fd, P, t0, dur, n_peaks=5):
     """Variability with the transits masked: the n_peaks strongest separate Lomb-Scargle periods. Returns
-    (period, semi-amplitude, ratio candidate/variability) for the first of them whose period, times 0.5-4,
+    (period, semi-amplitude, ratio candidate/variability) for the first of them whose period, times 0.5-6,
     equals the candidate period (within 0.5 %); else the strongest peak with ratio None."""
     x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
     m = np.abs(x) > 0.75 * dur
@@ -60,7 +61,7 @@ def variability(t, fd, P, t0, dur, n_peaks=5):
         amp = float((mod.max() - mod.min()) / 2)
         if best is None:
             best = (float(pv), amp, None)
-        for k in (0.5, 1, 2, 3, 4):
+        for k in (0.5, 1, 2, 3, 4, 5, 6):
             if abs(P / (k * pv) - 1) < 0.005:
                 return float(pv), amp, k
     return best
@@ -223,8 +224,10 @@ def verdict(ck, rp, others, r):
         return "rejected: no dip at the given ephemeris", []
     if rp > 25 or ck["secondary_sigma"] > 3 or ck["odd_even_sigma"] > 3:
         return "rejected: binary star (size, secondary eclipse or odd/even)", []
-    if ck["centroid_sigma"] > 3:
+    if ck["centroid_sigma"] > MODE["centroid_max"]:
         return "rejected: probably a blended neighbour (centroid moves)", []
+    if ck["secondary_sigma"] < -5:
+        return "rejected: variable star (strong brightening half an orbit after the dip)", []
     if ck.get("var_ratio") is not None and ck["var_amplitude"] > 0.3 * ck["depth"]:
         return (f"rejected: variable star (period = {ck['var_ratio']:g} x the variability period "
                 f"{ck['var_period']:.4f} d, amplitude {1e6 * ck['var_amplitude']:.0f} ppm)"), []
@@ -242,6 +245,8 @@ def verdict(ck, rp, others, r):
         warn.append("duration at the edge of the search grid (stellar variability?)")
     if ck["crowdsap"] is not None and ck["crowdsap"] < 0.8:
         warn.append(f"only {100 * ck['crowdsap']:.0f} % of the aperture light is from the target (blend risk)")
+    if 3 < ck["centroid_sigma"] <= MODE["centroid_max"]:
+        warn.append(f"centroid shift {ck['centroid_sigma']:.1f} sigma (possible blend)")
     if not np.isfinite(r.rstar):
         warn.append("no star radius in the TIC (giant star or unreliable parameters)")
     host = ";".join(x for x in (str(r.get("toi_host_other_period", "") or ""), str(r.get("planet_host_other_period", "") or ""))
@@ -267,7 +272,10 @@ def main():
     ap.add_argument("--usp", action="store_true", help="ultra-short-period candidates (usp_search settings)")
     a = ap.parse_args()
     if a.usp:
-        MODE.update(window=us.WINDOW, bin_min=us.BIN_MIN, dur_max=0.9 * us.DURATIONS.max())
+        # centroid limit 4 sigma for USPs: with dozens of transits per sector the centroid error is small, and
+        # 3 of 19 confirmed USP planets show 3.5-5.7 sigma (TOI-431.02, 1442.01, 561.02) while most false
+        # positives show more than 4 (notebook, USP step 1)
+        MODE.update(window=us.WINDOW, bin_min=us.BIN_MIN, dur_max=0.9 * us.DURATIONS.max(), centroid_max=4.0)
     c = pd.read_csv(os.path.join(a.results, f"s{a.sector:04d}_candidates.csv"))
     sel = c[c.passes_jury & (c.new | a.include_known)].head(a.top)
     sdir = os.path.join(a.folder, f"s{a.sector:04d}")

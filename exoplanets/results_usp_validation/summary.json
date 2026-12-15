@@ -1,0 +1,74 @@
+{
+ "candidate": {
+  "n": 54,
+  "usp_sde9": {
+   "exact": 41,
+   "alias": 2
+  },
+  "usp_sde7": {
+   "exact": 47,
+   "alias": 2
+  },
+  "main_sde9": {
+   "exact": 0,
+   "alias": 29
+  },
+  "main_sde7": {
+   "exact": 0,
+   "alias": 36
+  }
+ },
+ "false positive": {
+  "n": 30,
+  "usp_sde9": {
+   "exact": 14,
+   "alias": 2
+  },
+  "usp_sde7": {
+   "exact": 20,
+   "alias": 2
+  },
+  "main_sde9": {
+   "exact": 0,
+   "alias": 8
+  },
+  "main_sde7": {
+   "exact": 0,
+   "alias": 17
+  }
+ },
+ "planet": {
+  "n": 19,
+  "usp_sde9": {
+   "exact": 12,
+   "alias": 1
+  },
+  "usp_sde7": {
+   "exact": 15,
+   "alias": 1
+  },
+  "main_sde9": {
+   "exact": 0,
+   "alias": 3
+  },
+  "main_sde7": {
+   "exact": 0,
+   "alias": 7
+  }
+ },
+ "control": {
+  "n_stars": 1000,
+  "sde9": {
+   "stars_with_alert": 44
+  },
+  "sde7": {
+   "stars_with_alert": 66
+  },
+  "sde10": {
+   "stars_with_alert": 35
+  },
+  "sde12": {
+   "stars_with_alert": 24
+  }
+ }
+}

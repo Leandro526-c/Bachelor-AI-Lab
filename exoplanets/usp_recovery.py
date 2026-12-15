@@ -31,6 +31,37 @@ def found(sig, P, ratios, sde_min, snr_min):
     return best
 
 
+def plot(summary, fn):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    groups = [("planet", "confirmed planets"), ("candidate", "TESS candidates"), ("false positive", "false positives")]
+    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
+    w = 0.36
+    for i, (g, lab) in enumerate(groups):
+        if g not in summary:
+            continue
+        n = summary[g]["n"]
+        for j, (key, name, col) in enumerate([("main_sde9", "previous search (P >= 0.5 d)", "#9aa5b1"),
+                                               ("usp_sde9", "new short-period search", "#2f6db5")]):
+            ex, al = summary[g][key]["exact"] / n, summary[g][key]["alias"] / n
+            x = i + (j - 0.5) * w
+            ax.bar(x, ex, w * 0.95, color=col, label=name if i == 0 else None)
+            ax.bar(x, al, w * 0.95, bottom=ex, color=col, alpha=0.45, hatch="//", edgecolor="white",
+                   label="(found at 2-4 x the true period)" if (i == 0 and j == 0) else None)
+            ax.text(x, ex + al + 0.02, f"{summary[g][key]['exact'] + summary[g][key]['alias']}/{n}", ha="center", fontsize=9)
+    ax.set_xticks(range(len(groups))); ax.set_xticklabels([l for _, l in groups])
+    ax.set_ylim(0, 1.1); ax.set_ylabel("fraction found (SDE >= 9, SNR >= 7)")
+    ttl = "Known TESS objects with periods under half a day"
+    if "control" in summary:
+        c = summary["control"]
+        ttl += f"\ncontrol stars with an alert: {c['sde9']['stars_with_alert']} / {c['n_stars']}"
+    ax.set_title(ttl, fontsize=10)
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout(); fig.savefig(fn); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--toi", required=True); ap.add_argument("--val", required=True)
@@ -73,6 +104,7 @@ def main():
             summary.setdefault("control", {"n_stars": int(n)})[lab] = {"stars_with_alert": int(al.tic.nunique())}
         c[(c.sde >= 9) & (c.snr >= 7)].to_csv(os.path.join(a.out, "control_alerts.csv"), index=False)
     json.dump(summary, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
+    plot(summary, os.path.join(a.out, "1_usp_recovery.png"))
     print(json.dumps(summary, indent=1))
 
 

@@ -1,0 +1,163 @@
+set,toi,tic,group,sector,period,halved,verdict,short
+known,394.01,9858404,candidate,4,0.3914328270129004,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,419.01,279251651,false positive,2,0.4039818623153245,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,212.01,206609630,candidate,1,0.3352752997903545,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,136.01,410153553,planet,1,0.4629252570232152,False,candidate (passes these checks),candidate
+known,2445.01,439867639,planet,4,0.371130839887653,False,candidate (passes these checks),candidate
+known,431.02,31374837,planet,5,0.4899560642720224,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,636.01,146463781,false positive,8,0.4176145105996309,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,498.01,121338379,candidate,7,0.2750214355985984,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,636.01,146463781,false positive,7,0.4184384225436623,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,561.02,377064495,planet,8,0.4465916007038588,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,731.01,34068865,planet,9,0.321982702182234,False,candidate (passes these checks),candidate
+known,680.01,335499997,candidate,9,0.4336745598855973,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4552.01,248250955,planet,12,0.3010562036643845,False,weak candidate (only 63 % of the aperture light is from the target (blend risk)),weak candidate
+known,1242.01,198212955,candidate,14,0.3814866753078574,False,candidate (passes these checks),candidate
+known,6255.01,261135533,planet,16,0.2381776724677468,False,candidate (passes these checks),candidate
+known,6324.01,372207328,planet,16,0.2792420337983315,False,candidate (passes these checks),candidate
+known,1507.01,430677414,false positive,16,0.4674748125525249,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,1486.01,233541860,false positive,14,0.26677095376226667,True,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,1442.01,235683377,planet,14,0.4091714870402157,False,weak candidate (centroid shift 3.5 sigma (possible blend)),weak candidate
+known,2022.01,11996814,false positive,18,0.4486502946380368,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,2218.01,348995212,candidate,27,0.3456512717212509,False,weak candidate (only 45 % of the aperture light is from the target (blend risk); centroid shift 3.1 sigma (possible blend)),weak candidate
+known,6662.01,418343229,planet,19,0.293931199894256,False,candidate (passes these checks),candidate
+known,2637.01,349408306,candidate,27,0.1520801080394617,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,326.01,144336525,candidate,28,0.24736278948439616,True,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,364.01,47425697,candidate,29,0.4938117148850119,False,candidate (passes these checks),candidate
+known,348.01,70785910,false positive,29,0.4947173993863018,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,382.01,229091748,false positive,29,0.4568044630109982,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,7388.01,124573902,candidate,35,0.3328324103677987,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,2431.01,258804746,planet,31,0.2241606569871362,True,candidate (passes these checks),candidate
+known,1048.01,384549882,false positive,35,0.3040923988942246,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,1048.01,384549882,false positive,36,0.3041180534765529,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,5977.01,12938488,candidate,41,0.4317356021288766,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,1967.01,320079492,candidate,37,0.4262512092983232,False,candidate (passes these checks),candidate
+known,4522.01,369480087,false positive,42,0.3643479028863653,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,4527.01,380887434,planet,42,0.399465331612286,False,candidate (passes these checks),candidate
+known,4644.01,387423096,candidate,42,0.3182900292459968,False,candidate (passes these checks),candidate
+known,5102.01,82508808,candidate,44,0.4522277478276703,False,candidate (passes these checks),candidate
+known,5706.01,137843225,candidate,49,0.3577187228722386,False,candidate (passes these checks),candidate
+known,2022.01,11996814,false positive,52,0.4489480658592685,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,1702.01,371210825,false positive,44,0.403247351832095,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,3833.01,356539624,candidate,47,0.440109677569362,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,3557.01,271042173,false positive,54,0.4767613286720362,False,weak candidate (only 61 % of the aperture light is from the target (blend risk)),weak candidate
+known,3548.01,271167979,false positive,54,0.3094472280801601,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,5179.01,288671122,candidate,58,0.2874790720932147,False,candidate (passes these checks),candidate
+known,5577.01,98833877,candidate,60,0.3583666352807999,False,candidate (passes these checks),candidate
+known,5596.01,203144354,candidate,60,0.3642183137660327,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,2760.01,130611752,false positive,61,0.4407476126011053,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,5278.01,264301607,candidate,56,0.4354323264070977,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,1560.01,241076290,candidate,58,0.2579141472617122,True,weak candidate (centroid shift 3.9 sigma (possible blend)),weak candidate
+known,2864.01,157011920,candidate,61,0.4774452407095288,False,weak candidate (only 54 % of the aperture light is from the target (blend risk); no star radius in the TIC (giant star or unreliable parameters)),weak candidate
+known,2646.01,349966879,candidate,61,0.3125568002417592,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,4236.01,36227841,candidate,62,0.4019257294243358,False,weak candidate (only 60 % of the aperture light is from the target (blend risk)),weak candidate
+known,2821.01,281489322,candidate,62,0.2859063839018186,False,candidate (passes these checks),candidate
+known,2975.01,423393242,candidate,62,0.4271472013151292,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4274.01,290388627,candidate,64,0.4458525137882697,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4948.01,160476088,false positive,65,0.4719551289573169,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,3279.01,179987678,candidate,67,0.4189193516305422,False,candidate (passes these checks),candidate
+known,3455.01,358938714,candidate,64,0.422304776247572,False,weak candidate (only 71 % of the aperture light is from the target (blend risk); centroid shift 3.3 sigma (possible blend)),weak candidate
+known,3130.01,453396346,candidate,64,0.44154729288336,False,weak candidate (only 52 % of the aperture light is from the target (blend risk)),weak candidate
+known,4527.01,380887434,planet,70,0.3994971550384342,False,candidate (passes these checks),candidate
+known,5320.01,257562160,candidate,70,0.3852266829434744,False,candidate (passes these checks),candidate
+known,4522.01,369480087,false positive,70,0.3643406827333881,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,2431.01,258804746,planet,71,0.22419776905067146,True,candidate (passes these checks),candidate
+known,2784.01,302766000,false positive,71,0.25728750372487597,True,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,5412.01,386197662,candidate,71,0.3828559652854048,False,candidate (passes these checks),candidate
+known,5102.01,82508808,candidate,72,0.452012328249988,False,candidate (passes these checks),candidate
+known,1702.01,371210825,false positive,72,0.4032461544264249,False,weak candidate (centroid shift 4.0 sigma (possible blend)),weak candidate
+known,5425.01,429501231,candidate,72,0.4553955214971332,False,weak candidate (centroid shift 3.8 sigma (possible blend)),weak candidate
+known,5706.01,137843225,candidate,77,0.3575436763758242,False,candidate (passes these checks),candidate
+known,5977.01,12938488,candidate,81,0.4315678333065098,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+known,5245.01,123041007,candidate,74,0.4305967103970432,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,3833.01,356539624,candidate,75,0.4399639011091146,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,5245.01,123041007,candidate,81,0.4305217145444975,False,weak candidate (only 77 % of the aperture light is from the target (blend risk); centroid shift 3.4 sigma (possible blend)),weak candidate
+known,6157.01,86005116,false positive,82,0.4915836739458934,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,5936.01,396378209,candidate,82,0.3780241409136029,False,weak candidate (centroid shift 3.1 sigma (possible blend)),weak candidate
+known,6255.01,261135533,planet,83,0.2381674282820383,False,candidate (passes these checks),candidate
+known,3548.01,271167979,false positive,82,0.309379358018915,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,5873.01,353146308,candidate,82,0.4131442394166338,False,candidate (passes these checks),candidate
+known,1560.01,241076290,candidate,85,0.2579547500602546,True,candidate (passes these checks),candidate
+known,6324.01,372207328,planet,85,0.2791930056533203,False,candidate (passes these checks),candidate
+known,5278.01,264301607,candidate,86,0.4354155407101006,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,5179.01,288671122,candidate,86,0.2874943421235299,False,weak candidate (only 78 % of the aperture light is from the target (blend risk)),weak candidate
+known,5412.01,386197662,candidate,87,0.3829407339878233,False,candidate (passes these checks),candidate
+known,2793.01,235077268,candidate,87,0.3560775949164593,False,weak candidate (centroid shift 3.9 sigma (possible blend)),weak candidate
+known,4707.01,322825139,candidate,87,0.4710402609618728,False,weak candidate (centroid shift 3.5 sigma (possible blend)),weak candidate
+known,2864.01,157011920,candidate,88,0.4780154315411998,False,weak candidate (only 55 % of the aperture light is from the target (blend risk); no star radius in the TIC (giant star or unreliable parameters)),weak candidate
+known,7388.01,124573902,candidate,89,0.3328281626808141,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,3279.01,179987678,candidate,95,0.4192291902762475,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,419.01,279251651,false positive,96,0.4037256307141206,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,680.01,335499997,candidate,90,0.4335947739784679,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,3130.01,453396346,candidate,90,0.4414889281999242,False,weak candidate (only 52 % of the aperture light is from the target (blend risk)),weak candidate
+known,4981.01,14029793,candidate,98,0.20973865082690235,True,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,2218.01,348995212,candidate,98,0.3456772904469437,False,weak candidate (only 44 % of the aperture light is from the target (blend risk); centroid shift 3.3 sigma (possible blend)),weak candidate
+known,731.01,34068865,planet,99,0.3219389310169893,False,candidate (passes these checks),candidate
+known,7715.01,200001699,candidate,98,0.3236373973758496,False,candidate (passes these checks),candidate
+known,2793.01,235077268,candidate,98,0.3559313012166666,False,candidate (passes these checks),candidate
+known,2975.01,423393242,candidate,99,0.4269452191674586,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4236.01,36227841,candidate,99,0.4020150085495892,False,weak candidate (only 55 % of the aperture light is from the target (blend risk)),weak candidate
+known,498.01,121338379,candidate,99,0.2751206329215123,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,2725.01,100780304,candidate,98,0.1846931526018504,True,weak candidate (centroid shift 3.5 sigma (possible blend)),weak candidate
+known,4274.01,290388627,candidate,100,0.4459889350449482,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,1967.01,320079492,candidate,100,0.4262555018323331,False,weak candidate (centroid shift 3.8 sigma (possible blend)),weak candidate
+known,7852.01,951438622,planet,101,0.2359784243464864,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,7920.01,325210265,candidate,102,0.4772314513195769,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,4948.01,160476088,false positive,103,0.4722905643479794,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,212.01,206609630,candidate,104,0.3352573571254621,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4552.01,248250955,planet,104,0.3011373697814327,False,weak candidate (only 54 % of the aperture light is from the target (blend risk)),weak candidate
+known,7920.01,325210265,candidate,104,0.4772256712861032,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,136.01,410153553,planet,104,0.4629391579169222,False,candidate (passes these checks),candidate
+known,364.01,47425697,candidate,106,0.4943112224902551,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,326.01,144336525,candidate,106,0.24735249040414334,True,weak candidate (centroid shift 3.7 sigma (possible blend)),weak candidate
+known,394.01,9858404,candidate,109,0.3915186833326519,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4981.01,14029793,candidate,107,0.2097468718168107,False,candidate (passes these checks),candidate
+known,348.01,70785910,false positive,107,0.4949173723839645,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+known,4707.01,322825139,candidate,109,0.4706623669496578,False,candidate (passes these checks),candidate
+known,2725.01,100780304,candidate,109,0.1847152804291595,True,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+known,2865.01,231337271,candidate,109,0.4518462180947056,False,candidate (passes these checks),candidate
+known,2646.01,349966879,candidate,98,0.3125732871558571,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+control,,126637765,control,1,0.27344325139598835,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,117515123,control,1,0.2595393102624439,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,147271811,control,1,0.4309355658726267,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+control,,412063998,control,1,0.4898830958662243,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,176958076,control,1,0.2014944939703427,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,290547036,control,1,0.4513669810601382,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,167123437,control,1,0.3835923319855045,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,179637336,control,1,0.1850133277483382,False,rejected: no dip at the given ephemeris,rejected: no dip at the given ephemeris
+control,,29257288,control,1,0.2233052262383532,False,rejected: no dip at the given ephemeris,rejected: no dip at the given ephemeris
+control,,389426731,control,1,0.2158209489157752,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,139148071,control,1,0.5256923706999056,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,150166721,control,1,0.4857447505938367,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,232075675,control,1,0.1373489301842916,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,31798594,control,1,0.2263365583770708,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,308396022,control,1,0.15147081078623795,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,201176965,control,1,0.4550929152919151,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,389440520,control,1,0.415588218562376,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,38820496,control,1,0.4914522128202956,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,278515459,control,1,0.1888133608496453,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,140801898,control,1,0.3845814394191178,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,152926069,control,1,0.4011405912614634,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,139300891,control,1,0.4541782667349039,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,302296720,control,1,0.075184094281503,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,376985426,control,1,0.4243593851679118,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,55557836,control,1,0.2013399863356604,True,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,382631447,control,1,0.09494392400698805,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,33715938,control,1,0.4796606150130122,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,306470921,control,1,0.13216952777695545,True,"rejected: variable star (period = 3 x the variability period 0.0441 d, amplitude 580 ppm)",rejected: variable star
+control,,167339584,control,1,0.4592911333287092,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,266996791,control,1,0.5312520230365452,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,176931266,control,1,0.4294766131114923,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,121486946,control,1,0.5398384832769264,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
+control,,167719689,control,1,0.2662601831843336,True,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,278782057,control,1,0.4185581283970709,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,301980639,control,1,0.5311840348268014,False,weak candidate (duration at the edge of the search grid (stellar variability?); no star radius in the TIC (giant star or unreliable parameters)),weak candidate
+control,,231860752,control,1,0.11951571953831774,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,229034814,control,1,0.5014100000321806,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,38570985,control,1,0.1601789148752524,False,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,238875054,control,1,0.249004926018942,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,253928535,control,1,0.3748531743260041,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,41032824,control,1,0.19884831897169114,True,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,140891597,control,1,0.3531236729804903,False,"rejected: binary star (size, secondary eclipse or odd/even)",rejected: binary star
+control,,308994213,control,1,0.08883410270885765,True,rejected: variable star (strong brightening half an orbit after the dip),rejected: variable star
+control,,259901389,control,1,0.4440503500039316,False,rejected: probably a blended neighbour (centroid moves),rejected: probably a blended neighbour
