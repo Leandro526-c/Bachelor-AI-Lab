@@ -7,6 +7,9 @@ Steps, all fixed in advance:
      T_global = max over the global m0 grid, T_target = max over the targeted window;
   3. p-values from N_TOYS pseudo-experiments generated from the background-only fits to the
      observed spectra (same statistic, same fits);
+  3b. leave-one-peak-out contributions of the 4 peaks at the best m0 and at m0 = 100 GeV
+      (validation showed that a single resonance at 700 GeV alone can make the comb statistic
+      fire, so the comb is only supported if several peaks contribute AND the pattern test agrees);
   4. pattern test: T for the Bessel comb versus T for N_PATTERNS random 4-peak patterns with the
      same span (fraction of random patterns doing at least as well as the comb);
   5. figures and unblind.md.
@@ -63,6 +66,32 @@ def _pattern(args):
     return float(Q.max())
 
 
+def peak_contributions(obs, m0):
+    """Leave-one-peak-out: for each of the 4 comb peaks, the loss of 2*NLL (summed over spectra)
+    when that peak is removed at this m0. Shows whether the evidence comes from one peak or several."""
+    dq = np.zeros(4)
+    for name in config.SPECTRA:
+        cs = comb.CombScan(spectra.load(name), [m0])
+        T, act = cs.T[0], cs.active[0]
+        if T is None:
+            continue
+        md = cs.model
+        if md.kind == "func":
+            md.init_func_params(obs[name].sum(), obs[name])
+        _, th0 = md.fit(obs[name])
+        md.theta0 = th0
+        nll1, p = md.fit(obs[name], T, np.concatenate([th0, np.full(T.shape[0], 1.0)]))
+        rows = [k for k in range(4) if act[k]]
+        for j, k in enumerate(rows):
+            keep = [i for i in range(T.shape[0]) if i != j]
+            if keep:
+                nll_k, _ = md.fit(obs[name], T[keep], np.concatenate([th0, np.full(len(keep), 1.0)]))
+            else:
+                nll_k, _ = md.fit(obs[name])
+            dq[k] += max(0.0, 2.0 * (nll_k - nll1))
+    return [float(v) for v in dq]
+
+
 def z_of(p):
     return float(norm.isf(p)) if 0 < p < 1 else (float("inf") if p == 0 else 0.0)
 
@@ -103,6 +132,8 @@ def main():
     T_g, T_t = float(Q.max()), float(Q[tw].max())
     rep["combined"] = {"T_global": T_g, "m0_global": float(grid[Q.argmax()]),
                        "T_target": T_t, "m0_target": float(grid[tw][Q[tw].argmax()])}
+    rep["combined"]["peak_contributions_at_m0_global"] = peak_contributions(obs, rep["combined"]["m0_global"])
+    rep["combined"]["peak_contributions_at_m0_100"] = peak_contributions(obs, 100.0)
     np.savez_compressed("unblind_curves.npz", grid=grid, Q=Q, **{f"q_{n}": curves[n] for n in config.SPECTRA},
                         **{f"bkg_{n}": truth[n] for n in config.SPECTRA})
 

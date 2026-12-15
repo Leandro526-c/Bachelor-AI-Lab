@@ -1,0 +1,23 @@
+{
+ "background only": {
+  "T_comb": 30.0,
+  "fraction_patterns_at_least_as_good": 0.27,
+  "patterns_T_median": 28.56
+ },
+ "comb z=0.75": {
+  "T_comb": 55.68,
+  "fraction_patterns_at_least_as_good": 0.04,
+  "patterns_T_median": 40.95
+ },
+ "comb z=1.5": {
+  "T_comb": 27.31,
+  "fraction_patterns_at_least_as_good": 0.18,
+  "patterns_T_median": 24.07
+ },
+ "_note": "first three rows copied from the run log (environment restart before the JSON was written); reproducible with seeds 424242+k",
+ "700 GeV only z=3 (ATLAS diphoton, dielectron, 4l)": {
+  "T_comb": 36.556603705765156,
+  "fraction_patterns_at_least_as_good": 0.42,
+  "patterns_T_median": 35.947905862605694
+ }
+}
