@@ -64,6 +64,21 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-15 17:35 — J/psi + Upsilon control on the three 2016 streams: real same-collision pairs rise from 128 to 230, but the background triples, so the precision does not improve
+- **Status:** done (result kept; the J/psi Upsilon pair mass is still blind)
+- **Summary:** with the DoubleMuon and Charmonium streams added to MuOnia, the number of real J/psi + Upsilon(1S) pairs produced in the same collision goes from about 130 to about 230. The number of J/psi + random dimuon combinations grows faster (×3), so the relative uncertainty stays at about 27 % and the significance of the J/psi + Upsilon(1S) term goes from 4.9 to 4.5. The added streams mostly bring background; the selection must be tightened before the method is frozen.
+- **Why:** follow-up of the 14:35 entry: count the real pairs in the combined sample.
+- **Origin:** plan approved by Leandro (13:58); run by Claude on the compute PC through a remote session.
+- **Method and parameters:** skims complete (MuOnia 38/38, DoubleMuon 57/57, Charmonium 69/69; the last DoubleMuon file needed a retry with 2 workers because of HTTP 429). `jpsi_upsilon_control.py --skims skims skims_doublemuon skims_charmonium --out results_control_3streams --cores 8`, unchanged method (commit 8c5c1cd); an event present in several streams is kept once (MuOnia first, then DoubleMuon, then Charmonium).
+- **Data:** 164 files; 54,543 candidate events kept, 15,751 duplicates removed; 40,309 with dz_AB < 0.3 cm (15,196 in the narrow search windows, against 4,685 with MuOnia only); 8,930 in the pile-up sideband.
+- **Results (values ± statistical errors, `four_muons/results_control_3streams/`, commit 0a0cfa1):**
+  - Pile-up sideband: J/psi × Upsilon(1S) = 483 ± 50 (Z = 13.0); Upsilon(1S) width 72 ± 6 MeV, shift −13 ± 6 MeV.
+  - Same vertex, shapes free: 392 ± 123 (Z = 4.8); Upsilon shape fixed from the sideband: 269 ± 63 (Z = 4.5); Upsilon(2S) 70 ± 61, Upsilon(3S) 0 ± 61.
+  - Pile-up expected inside dz_AB < 0.3 cm: 38 ± 4 (σ(dz_AB) = 5.0 cm). Same-collision J/psi + Upsilon(1S): **230 ± 63** (MuOnia only: 128 ± 34).
+  - J/psi × continuum in the same-vertex region: 24,500 ± 220 (MuOnia only: 5,980 ± 115). The J/psi sidebands are small: almost every candidate contains a real J/psi, and the background is a real J/psi with an unrelated dimuon.
+- **Conclusions:** adding streams without changing the selection does not improve the measurement. Before freezing the search method, the selection should be tuned to remove J/psi + unrelated dimuon combinations (muon quality, impact parameter of the Upsilon-side muons, trigger requirements per stream), judged only on the J/psi + Upsilon(1S) yield and its error in this blind-safe control. Caveat: tuning the selection on the same events biases the significance of the J/psi + Upsilon(1S) yield itself, so a later measurement of associated production would need the choices fixed first or checked on a separate part of the data.
+- **Next steps:** proposal to Leandro: blind-safe selection study (expected cost about one hour of computing), then freeze the method for the pair-mass search.
+
 ### 2026-12-15 14:35 — J/psi + Upsilon: skims of the DoubleMuon and Charmonium 2016 streams started on the compute PC
 - **Status:** in progress (expected end about 17:00)
 - **Summary:** the MuOnia stream alone gives about 130 real J/psi + Upsilon(1S) pairs. To add events, the two other 2016 open-data streams that can contain four muons (DoubleMuon and Charmonium, runs G and H) are being reduced to events with at least four muons, with the same script as for MuOnia.
