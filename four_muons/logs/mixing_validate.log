@@ -1,0 +1,8 @@
+chosen   pileup       n=  308  chi2/ndf = 27.0/27 (p = 0.462)  KS p = 0.361  Q<1 GeV real 0.000 mixed 0.004
+chosen   mB_sideband  n=  460  chi2/ndf = 72.0/40 (p = 0.001)  KS p = 0.000  Q<1 GeV real 0.009 mixed 0.003
+chosen   mA_sideband  n=  167  chi2/ndf = 81.2/14 (p = 0.000)  KS p = 0.000  Q<1 GeV real 0.090 mixed 0.007
+chosen counts: {'pileup': 894, 'mB_sideband': 1028, 'mA_sideband': 300, 'signal_ups1': 498, 'signal_ups23': 791}
+baseline pileup       n=  909  chi2/ndf = 57.8/72 (p = 0.888)  KS p = 0.841  Q<1 GeV real 0.002 mixed 0.003
+baseline mB_sideband  n= 3090  chi2/ndf = 468.9/147 (p = 0.000)  KS p = 0.000  Q<1 GeV real 0.014 mixed 0.002
+baseline mA_sideband  n= 1172  chi2/ndf = 841.1/77 (p = 0.000)  KS p = 0.000  Q<1 GeV real 0.067 mixed 0.008
+baseline counts: {'pileup': 2481, 'mB_sideband': 7090, 'mA_sideband': 2120, 'signal_ups1': 2644, 'signal_ups23': 5086}
