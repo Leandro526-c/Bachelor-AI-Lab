@@ -1,0 +1,90 @@
+{
+ "validation_auc": {
+  "J1_init": 0.9948481157965122,
+  "J1_scratch": 0.995696020328562,
+  "J2_init": 0.9947021216828404,
+  "J3_init": 0.9941129602004389,
+  "J4_init": 0.9941425961921766,
+  "J4_scratch": 0.9951315131446045,
+  "J5_init": 0.99421223823108,
+  "J6_init": 0.9928370367139613,
+  "meta": 0.995981756022486
+ },
+ "meta_weights": {
+  "bias": -3.519,
+  "J1_init": 1.635,
+  "J2_init": 1.938,
+  "J3_init": 0.606,
+  "J4_init": 1.464,
+  "J5_init": 0.984,
+  "J6_init": 0.392
+ },
+ "validation_accuracy_at_0.5": {
+  "noise": 0.98,
+  "planet": 0.9671543744401314,
+  "binary": 0.990952175786299,
+  "blended_binary": 0.9045967042497832
+ },
+ "init_vs_scratch": {
+  "J1_init": {
+   "best": 0.9948,
+   "epoch1": 0.9704,
+   "epoch5": 0.9914
+  },
+  "J1_scratch": {
+   "best": 0.9957,
+   "epoch1": 0.9878,
+   "epoch5": 0.9933
+  },
+  "J4_init": {
+   "best": 0.9941,
+   "epoch1": 0.9687,
+   "epoch5": 0.9916
+  },
+  "J4_scratch": {
+   "best": 0.9951,
+   "epoch1": 0.9379,
+   "epoch5": 0.9915
+  }
+ },
+ "toi_exam": {
+  "n_planets": 582,
+  "n_false_positives": 222,
+  "auc": {
+   "J1_init": 0.7997972199003127,
+   "J1_scratch": 0.7997894802018514,
+   "J2_init": 0.7932416953035509,
+   "J3_init": 0.7858502832729637,
+   "J4_init": 0.7878780842698369,
+   "J4_scratch": 0.8003622178879911,
+   "J5_init": 0.7974288721711402,
+   "J6_init": 0.788837806879044,
+   "meta": 0.7991703043249435,
+   "baseline_snr": 0.5348441224729884,
+   "baseline_shallow_depth": 0.43366304448778675
+  },
+  "planets_kept_at_0.5": 0.7955326460481099,
+  "false_positives_rejected_at_0.5": 0.7072072072072072
+ },
+ "sector1": {
+  "n_known": 39,
+  "n_control": 1000,
+  "classical_sde9": {
+   "recovered": 29,
+   "control_alerts": 25
+  },
+  "bls_sde7_alone": {
+   "recovered": 31,
+   "control_alerts": 84
+  },
+  "judges_equal_alerts": {
+   "threshold": 0.0025401168790735195,
+   "recovered": 30,
+   "control_alerts": 25
+  },
+  "judges_threshold_0p5": {
+   "recovered": 29,
+   "control_alerts": 2
+  }
+ }
+}
