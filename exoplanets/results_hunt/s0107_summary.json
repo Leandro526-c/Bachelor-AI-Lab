@@ -5,7 +5,7 @@
  "bls_sde7": 162,
  "n_candidates": 1857,
  "n_pass": 179,
- "n_new_pass": 49,
+ "n_new_pass": 47,
  "threshold": 0.5,
  "n_pass_equal_alert_threshold": 444
 }
