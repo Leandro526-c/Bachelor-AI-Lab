@@ -17,6 +17,8 @@ CTOI_URL = "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?sort=ctoi&out
 
 
 def period_match(p, q, tol=0.01):
+    if not (np.isfinite(q) and q > 0):          # missing or zero period in a catalogue (e.g. single transits)
+        return False
     return any(abs(p / q - r) / r < tol for r in (1, 0.5, 2, 1 / 3, 3))
 
 
