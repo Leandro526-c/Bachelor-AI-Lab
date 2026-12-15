@@ -1,0 +1,41 @@
+atlas_gg: chi2 324.6/410, max q 6.65 at m0 97.5
+atlas_ee: chi2 92.0/74, max q 11.55 at m0 109.5
+atlas_mm: chi2 69.2/74, max q 10.33 at m0 135.5
+cms_ee: chi2 68.0/57, max q 9.82 at m0 106.0
+cms_mm: chi2 31.0/30, max q 10.06 at m0 95.5
+atlas_4l: chi2 39.4/65, max q 9.74 at m0 93.0
+toys done (1234 s): p_global 0.1330, p_target 0.0220
+{
+ "T_global": 30.640325346223108,
+ "m0_global": 95.5,
+ "T_target": 30.640325346223108,
+ "m0_target": 95.5,
+ "peak_contributions_at_m0_global": [
+  9.59222343424517,
+  13.301856033229342,
+  7.06137021468021,
+  7.729218098218553
+ ],
+ "peak_contributions_at_m0_100": [
+  5.360130215296522,
+  2.7724150967569585,
+  2.71863271179609,
+  5.960486263036728
+ ],
+ "p_global": 0.133,
+ "Z_global": 1.1123213672493113,
+ "p_target": 0.022,
+ "Z_target": 2.014090812018139,
+ "n_toys": 1000
+}
+{
+ "T_comb": 30.489303873366225,
+ "n_patterns": 300,
+ "fraction_patterns_at_least_as_good": 0.28,
+ "patterns_T_quantiles": {
+  "0.5": 27.727082738252648,
+  "0.9": 34.23566149284852,
+  "0.99": 39.68963310253884
+ }
+}
+done in 1717 s

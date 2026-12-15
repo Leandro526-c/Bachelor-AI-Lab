@@ -1,0 +1,151 @@
+{
+ "spectra": {
+  "atlas_gg": {
+   "label": "ATLAS diphoton 139/fb",
+   "source": "arXiv:2102.13405, HEPData ins1849059 t10",
+   "events": 82807,
+   "bins": 410,
+   "bkg_only_chi2": 324.5727984441818,
+   "bkg_params": 4,
+   "max_q": 6.648958453792147,
+   "m0_at_max": 97.5,
+   "yields_at_max": [
+    0.0,
+    84.13456708035771,
+    1.7524860671614177,
+    0.0
+   ],
+   "q_at_100": 0.0030096712289378047,
+   "p_global_alone": 0.699,
+   "Z_global_alone": -0.521526571828932
+  },
+  "atlas_ee": {
+   "label": "ATLAS dielectron 139/fb",
+   "source": "arXiv:1903.06248, HEPData ins1725190",
+   "events": 118868,
+   "bins": 74,
+   "bkg_only_chi2": 91.95253195703633,
+   "bkg_params": 5,
+   "max_q": 11.545116995461285,
+   "m0_at_max": 109.5,
+   "yields_at_max": [
+    70.2319878071741,
+    122.46375732835581,
+    7.54224757512663,
+    0.0
+   ],
+   "q_at_100": 1.817728499416262,
+   "p_global_alone": 0.116,
+   "Z_global_alone": 1.195222781437427
+  },
+  "atlas_mm": {
+   "label": "ATLAS dimuon 139/fb",
+   "source": "arXiv:1903.06248, HEPData ins1725190",
+   "events": 91593,
+   "bins": 74,
+   "bkg_only_chi2": 69.21546225198125,
+   "bkg_params": 5,
+   "max_q": 10.334205026039854,
+   "m0_at_max": 135.5,
+   "yields_at_max": [
+    0.0,
+    103.68804322115302,
+    61.56963939456307,
+    13.114189425233645
+   ],
+   "q_at_100": 6.237696866737679,
+   "p_global_alone": 0.127,
+   "Z_global_alone": 1.140687476337622
+  },
+  "cms_ee": {
+   "label": "CMS dielectron 140/fb",
+   "source": "arXiv:2103.02708, HEPData ins1849964",
+   "events": 90942,
+   "bins": 57,
+   "bkg_only_chi2": 68.01335189931946,
+   "bkg_params": 3,
+   "max_q": 9.823590867454186,
+   "m0_at_max": 106.0,
+   "yields_at_max": [
+    0.0,
+    112.65749802793778,
+    0.0,
+    3.7494761315399723
+   ],
+   "q_at_100": 2.252751969266683,
+   "p_global_alone": 0.191,
+   "Z_global_alone": 0.8742171648664834
+  },
+  "cms_mm": {
+   "label": "CMS dimuon 140/fb",
+   "source": "arXiv:2103.02708, HEPData ins1849964",
+   "events": 119709,
+   "bins": 30,
+   "bkg_only_chi2": 30.971323345369537,
+   "bkg_params": 3,
+   "max_q": 10.06087703537196,
+   "m0_at_max": 95.5,
+   "yields_at_max": [
+    509.989091855405,
+    115.26234072416574,
+    13.627085071948313,
+    10.574742318545994
+   ],
+   "q_at_100": 4.133610642515123,
+   "p_global_alone": 0.13,
+   "Z_global_alone": 1.1263911290388007
+  },
+  "atlas_4l": {
+   "label": "ATLAS ZZ->4l 139/fb (5 categories summed)",
+   "source": "arXiv:2009.14791, HEPData ins1820316 t1-t5",
+   "events": 1515,
+   "bins": 65,
+   "bkg_only_chi2": 39.35513448214589,
+   "bkg_params": 3,
+   "max_q": 9.739535110491488,
+   "m0_at_max": 93.0,
+   "yields_at_max": [
+    0.0,
+    20.35479450139837,
+    0.0,
+    0.0
+   ],
+   "q_at_100": 1.8189894035458565e-12,
+   "p_global_alone": 0.152,
+   "Z_global_alone": 1.0278933458021426
+  }
+ },
+ "combined": {
+  "T_global": 30.640325346223108,
+  "m0_global": 95.5,
+  "T_target": 30.640325346223108,
+  "m0_target": 95.5,
+  "peak_contributions_at_m0_global": [
+   9.59222343424517,
+   13.301856033229342,
+   7.06137021468021,
+   7.729218098218553
+  ],
+  "peak_contributions_at_m0_100": [
+   5.360130215296522,
+   2.7724150967569585,
+   2.71863271179609,
+   5.960486263036728
+  ],
+  "p_global": 0.133,
+  "Z_global": 1.1123213672493113,
+  "p_target": 0.022,
+  "Z_target": 2.014090812018139,
+  "n_toys": 1000
+ },
+ "pattern_test": {
+  "T_comb": 30.489303873366225,
+  "n_patterns": 300,
+  "fraction_patterns_at_least_as_good": 0.28,
+  "patterns_T_quantiles": {
+   "0.5": 27.727082738252648,
+   "0.9": 34.23566149284852,
+   "0.99": 39.68963310253884
+  }
+ }
+}
