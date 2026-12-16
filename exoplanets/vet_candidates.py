@@ -21,6 +21,15 @@ For each one, numbers that astronomers use to reject impostors, and a one-page "
      others not (difference > 5 sigma, others < 30 % of it), the true period is k x the BLS period: an
      eclipsing binary seen at a sub-multiple of its period (TIC 178284729 and 120490636 in sector 107, true
      periods 2.236 d and 2.539 d, found by the USP search at 1/5 of them). Odd/even (k = 2) is check 2.
+Corrections of 16 Dec (audit on 173 confirmed planets kept by the jury in sectors 107-109, of which the old rules
+rejected 61): (a) red noise: the depth errors used by checks 2, 9 and 10 are scaled by a factor measured on the light
+curve itself (spread of box depths at random times, transits masked) instead of assuming white noise; (b) centroid:
+a significant shift is no longer enough, the implied position of the dimming source, shift / (depth x CROWDSAP), must be
+more than 1 pixel (21 arcsec) from the light centre, since for a deep transit on the target a tiny shift is
+significant; (c) secondary: rejected only if also > 10 % of the transit depth (a hot planet can show a small secondary);
+(d) odd/even: rejected only if also > 20 % of the depth; (e) when one parity (check 2) or one class modulo k (check 10)
+carries the whole dip, the checks are redone at 2x or kx the period instead of rejecting (two confirmed planets were
+found at half their period).
 A simple, explicit verdict is derived from these numbers; the sheet is what a human must look at.
 With --usp: settings of the ultra-short-period search (usp_search.py) for the other-sector search.
 Usage: python vet_candidates.py --sector 109 --folder data/hunt --results results_hunt --top 30 [--usp]
@@ -89,12 +98,35 @@ def running_median(t, y, window=1.0):
     return s.rolling(f"{int(window * 1440)}min", center=True, min_periods=10).median().values
 
 
-def depth_and_error(f, sel, ref):
+def depth_and_error(f, sel, ref, beta=1.0):
+    """Box depth and its error; beta >= 1 scales the white-noise error for red noise (see red_noise_factor)."""
     if sel.sum() < 3 or ref.sum() < 10:
         return np.nan, np.nan
     d = np.median(f[ref]) - np.mean(f[sel])
-    e = 1.4826 * np.median(np.abs(f[ref] - np.median(f[ref]))) / np.sqrt(sel.sum())
+    e = beta * 1.4826 * np.median(np.abs(f[ref] - np.median(f[ref]))) / np.sqrt(sel.sum())
     return d, e
+
+
+def red_noise_factor(t, fd, P, t0, dur, n=400, seed=0):
+    """Ratio of the real scatter of single box depths (same width as the in-transit window, at random times away
+    from the transits and from phase 0.5) to their white-noise error; at least 1. Added 16 Dec: the odd/even and
+    secondary tests used white-noise errors and rejected shallow real planets (TOI-431 b) and deep ones alike."""
+    rng = np.random.default_rng(seed)
+    ph = ((t - t0) / P) % 1
+    away = lambda tc: min(abs(((tc - t0) / P) % 1 - q) for q in (0, 0.5, 1)) * P > 1.5 * dur
+    deps, errs = [], []
+    for tc in rng.uniform(t[0] + 3 * dur, t[-1] - 3 * dur, n):
+        if not away(tc):
+            continue
+        sel = np.abs(t - tc) < 0.4 * dur
+        ref = (np.abs(t - tc) > 0.75 * dur) & (np.abs(t - tc) < 3 * dur)
+        if sel.sum() >= 5 and ref.sum() >= 20:
+            d, e = depth_and_error(fd, sel, ref)
+            deps.append(d); errs.append(e)
+    if len(deps) < 30:
+        return 1.0
+    deps = np.array(deps)
+    return float(max(1.0, 1.4826 * np.median(np.abs(deps - np.median(deps))) / np.median(errs)))
 
 
 def checks(path, P, t0, dur):
@@ -107,37 +139,46 @@ def checks(path, P, t0, dur):
     near = (np.abs(x) > 0.75 * dur) & (np.abs(x) < 3 * dur)
     ep = np.round((t - t0) / P).astype(int)
     out = {}
-    out["depth"], out["depth_err"] = depth_and_error(fd, intr, near)
-    d_odd, e_odd = depth_and_error(fd, intr & (ep % 2 == 1), near)
-    d_even, e_even = depth_and_error(fd, intr & (ep % 2 == 0), near)
+    beta = red_noise_factor(t, fd, P, t0, dur)
+    out["red_noise_factor"] = beta
+    out["depth"], out["depth_err"] = depth_and_error(fd, intr, near, beta)
+    d_odd, e_odd = depth_and_error(fd, intr & (ep % 2 == 1), near, beta)
+    d_even, e_even = depth_and_error(fd, intr & (ep % 2 == 0), near, beta)
+    out["depth_odd"], out["depth_even"] = d_odd, d_even
     out["odd_even_sigma"] = abs(d_odd - d_even) / np.hypot(e_odd, e_even)
+    out["odd_even_frac"] = abs(d_odd - d_even) / out["depth"] if out["depth"] > 0 else np.nan
     x2 = (((t - t0) / P) % 1 - 0.5) * P
     sec, near2 = np.abs(x2) < 0.4 * dur, (np.abs(x2) > 0.75 * dur) & (np.abs(x2) < 3 * dur)
-    d2, e2 = depth_and_error(fd, sec, near2)
+    d2, e2 = depth_and_error(fd, sec, near2, beta)
     out["secondary_depth"], out["secondary_sigma"] = d2, d2 / e2 if e2 > 0 else np.nan
+    out["secondary_frac"] = d2 / out["depth"] if out["depth"] > 0 else np.nan
     sx = 1.4826 * np.median(np.abs(cxd[near] - np.median(cxd[near]))) / np.sqrt(max(intr.sum(), 1))
     sy = 1.4826 * np.median(np.abs(cyd[near] - np.median(cyd[near]))) / np.sqrt(max(intr.sum(), 1))
     dx, dy = np.mean(cxd[intr]) - np.median(cxd[near]), np.mean(cyd[intr]) - np.median(cyd[near])
     out["centroid_shift_pix"] = float(np.hypot(dx, dy))
     out["centroid_sigma"] = float(np.hypot(dx / sx, dy / sy)) if sx > 0 and sy > 0 else np.nan
     out["crowdsap"], out["flfrcsap"] = crowd, flfr
+    # implied distance (pixels) between the light centre and the source of the dimming: a dip of depth D on a source
+    # at offset r moves the centre by about D x r (D measured on the aperture light, i.e. PDCSAP depth x CROWDSAP)
+    dap = out["depth"] * (crowd if crowd else 1.0)
+    out["source_offset_pix"] = out["centroid_shift_pix"] / dap if dap > 0 else np.nan
     out["n_transits"] = int(len(np.unique(ep[intr])))
     out["var_period"], out["var_amplitude"], out["var_ratio"] = variability(t, fd, P, t0, dur)
-    out["every_k"], out["every_k_sigma"] = every_kth(fd, intr, near, ep)
+    out["every_k"], out["every_k_sigma"], out["every_k_class"] = every_kth(fd, intr, near, ep, beta=beta)
     return out, (t, fd, x, x2, ep, cxd, cyd, intr)
 
 
-def every_kth(fd, intr, near, ep, ks=(3, 4, 5, 6), min_epochs=2):
-    """Check 10: is the dip carried by only one class of epochs modulo k? Returns (k, sigma) of the strongest
-    such pattern, or (None, nan). Needs at least min_epochs transits in every class."""
-    best = (None, np.nan)
+def every_kth(fd, intr, near, ep, ks=(3, 4, 5, 6), min_epochs=2, beta=1.0):
+    """Check 10: is the dip carried by only one class of epochs modulo k? Returns (k, sigma, class j) of the
+    strongest such pattern, or (None, nan, None). Needs at least min_epochs transits in every class."""
+    best = (None, np.nan, None)
     for k in ks:
         cls = []
         for j in range(k):
             sel = intr & (ep % k == j)
             if len(np.unique(ep[sel])) < min_epochs:
                 break
-            cls.append(depth_and_error(fd, sel, near))
+            cls.append(depth_and_error(fd, sel, near, beta))
         else:
             d = np.array(cls)
             if not np.all(np.isfinite(d)):
@@ -148,7 +189,7 @@ def every_kth(fd, intr, near, ep, ks=(3, 4, 5, 6), min_epochs=2):
             d_rest, e_rest = np.sum(w * d[rest, 0]) / np.sum(w), 1 / np.sqrt(np.sum(w))
             sig = (d[j, 0] - d_rest) / np.hypot(d[j, 1], e_rest)
             if d[j, 0] > 0 and d_rest < 0.3 * d[j, 0] and (best[0] is None or sig > best[1]):
-                best = (k, float(sig))
+                best = (k, float(sig), j)
     return best
 
 
@@ -240,8 +281,9 @@ def sheet(fn, r, ck, arrays, others):
     ax = axs[1, 2]; ax.axis("off")
     txt = [f"TIC {r.tic}   sector {r.sector}", f"P = {P:.5f} d, T0 = {r.t0:.4f} BTJD, duration {dur * 24:.2f} h",
            f"depth {ck['depth'] * 1e6:.0f} +- {ck['depth_err'] * 1e6:.0f} ppm, {ck['n_transits']} transits",
-           f"jury probability {r.meta:.3f}, BLS SDE {r.sde:.1f}", f"R* = {r.rstar:.2f} Rsun -> Rp = {r.rp_check:.1f} Earth radii",
-           f"Tmag {r.tmag:.2f}, CROWDSAP {ck['crowdsap']}", f"odd/even {ck['odd_even_sigma']:.1f} sigma",
+           f"jury probability {r.meta:.3f}, BLS SDE {r.sde:.1f}, period x{r.get('period_factor', 1):g} of the BLS one", f"R* = {r.rstar:.2f} Rsun -> Rp = {r.rp_check:.1f} Earth radii",
+           f"Tmag {r.tmag:.2f}, CROWDSAP {ck['crowdsap']}, red-noise factor {ck['red_noise_factor']:.2f}",
+           f"odd/even {ck['odd_even_sigma']:.1f} sigma ({100 * ck['odd_even_frac']:.0f} % of depth), dimming source {ck['source_offset_pix']:.2f} px from light centre",
            f"SPOC TCE periods (any sector): {r.spoc_periods or 'none'}", f"known EB (Prsa+2022): {r.known_eb}", "other sectors:"]
     txt += [f"  s{o['sector']}: P {o['period']:.4f}, depth {o['depth'] * 1e6:.0f} ppm, SNR {o['snr']:.1f} (expected {o['expected_snr']:.1f})" for o in others] or ["  none with 2-min data"]
     txt += [f"VERDICT: {r.verdict}"]
@@ -253,13 +295,15 @@ def verdict(ck, rp, others, r):
     """Rejection reasons first, then warnings. Returns (verdict, list of warnings)."""
     if not (ck["depth"] > 0) or ck["n_transits"] < 1:
         return "rejected: no dip at the given ephemeris", []
-    if rp > 25 or ck["secondary_sigma"] > 3 or ck["odd_even_sigma"] > 3:
+    if rp > 25 or (ck["secondary_sigma"] > 3 and ck["secondary_frac"] > 0.10) \
+            or (ck["odd_even_sigma"] > 3 and ck["odd_even_frac"] > 0.20):
         return "rejected: binary star (size, secondary eclipse or odd/even)", []
     if ck.get("every_k") is not None and ck["every_k_sigma"] > 5:
         return (f"rejected: dip only every {ck['every_k']}th orbit ({ck['every_k_sigma']:.0f} sigma): binary star at "
                 f"{ck['every_k']} x the period, or beating stellar variability"), []
-    if ck["centroid_sigma"] > MODE["centroid_max"]:
-        return "rejected: probably a blended neighbour (centroid moves)", []
+    if ck["centroid_sigma"] > MODE["centroid_max"] and ck["source_offset_pix"] > 1.0:
+        return (f"rejected: probably a blended neighbour (centroid moves; dimming source "
+                f"{ck['source_offset_pix']:.1f} px from the light centre)"), []
     if ck["secondary_sigma"] < -5:
         return "rejected: variable star (strong brightening half an orbit after the dip)", []
     if ck.get("var_ratio") is not None and ck["var_amplitude"] > 0.3 * ck["depth"]:
@@ -279,8 +323,8 @@ def verdict(ck, rp, others, r):
         warn.append("duration at the edge of the search grid (stellar variability?)")
     if ck["crowdsap"] is not None and ck["crowdsap"] < 0.8:
         warn.append(f"only {100 * ck['crowdsap']:.0f} % of the aperture light is from the target (blend risk)")
-    if 3 < ck["centroid_sigma"] <= MODE["centroid_max"]:
-        warn.append(f"centroid shift {ck['centroid_sigma']:.1f} sigma (possible blend)")
+    if ck["centroid_sigma"] > 3 and ck["source_offset_pix"] > 0.5:
+        warn.append(f"centroid shift {ck['centroid_sigma']:.1f} sigma, source {ck['source_offset_pix']:.1f} px away (possible blend)")
     if not np.isfinite(r.rstar):
         warn.append("no star radius in the TIC (giant star or unreliable parameters)")
     host = ";".join(x for x in (str(r.get("toi_host_other_period", "") or ""), str(r.get("planet_host_other_period", "") or ""))
@@ -293,6 +337,36 @@ def verdict(ck, rp, others, r):
     if warn:
         return "weak candidate (" + "; ".join(warn) + ")", warn
     return "candidate (passes these checks)" + (f", seen again in {len(seen)} other sector(s)" if seen else ""), warn
+
+
+def checks_with_period_fix(path, r):
+    """Checks at the BLS period, then at a corrected period when the numbers say the BLS period is wrong:
+    P/2 when the 'secondary' is as deep as the transit (two equal eclipses), 2P when one parity carries the dip
+    (check 2), kP when one class of epochs modulo k carries it (check 10). Added 16 Dec for the last two: before,
+    such signals were rejected as binaries, but the audit found confirmed planets (TOI-470 b, HD 15337 c, and
+    several known planets in the USP track) detected at a fraction of their period. Returns (ck, arrays, r) with
+    r.period, r.t0 updated and r.period_factor = new period / BLS period."""
+    r = r.copy(); r["period_factor"] = 1.0
+    ck, arrays = checks(path, r.period, r.t0, r.duration)
+    if ck["secondary_sigma"] > 3 and 0.5 < ck["secondary_depth"] / max(ck["depth"], 1e-9) < 2:
+        r["period"] = r.period / 2; r["period_factor"] = 0.5          # equal "eclipses": true period is P/2
+        return (*checks(path, r.period, r.t0, r.duration), r)
+    for _ in range(2):        # at most two corrections (e.g. x2 then x3 for a signal found at 1/6 of its period)
+        k, j = None, 0
+        if ck["odd_even_sigma"] > 3 and min(ck["depth_odd"], ck["depth_even"]) < 0.3 * max(ck["depth_odd"], ck["depth_even"]):
+            k, j = 2, (1 if ck["depth_odd"] > ck["depth_even"] else 0)
+        elif ck.get("every_k") is not None and ck["every_k_sigma"] > 5:
+            k, j = int(ck["every_k"]), int(ck["every_k_class"])
+        if not k:
+            break
+        r["t0"] = r.t0 + j * r.period; r["period"] = r.period * k; r["period_factor"] *= k
+        ck, arrays = checks(path, r.period, r.t0, r.duration)
+        # overshoot (e.g. k = 4 for a planet at 2x the BLS period): the transit then also sits at phase 0.5
+        if ck["secondary_sigma"] > 3 and 0.5 < ck["secondary_depth"] / max(ck["depth"], 1e-9) < 2:
+            r["period"] = r.period / 2; r["period_factor"] /= 2
+            ck, arrays = checks(path, r.period, r.t0, r.duration)
+            break
+    return ck, arrays, r
 
 
 def main():
@@ -317,11 +391,7 @@ def main():
     rows = []
     for _, r in sel.iterrows():
         try:
-            ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
-            halved = False
-            if ck["secondary_sigma"] > 3 and 0.5 < ck["secondary_depth"] / max(ck["depth"], 1e-9) < 2:
-                r = r.copy(); r["period"] = r.period / 2; halved = True       # equal "eclipses": true period is P/2
-                ck, arrays = checks(os.path.join(sdir, "lc", r.lc_file), r.period, r.t0, r.duration)
+            ck, arrays, r = checks_with_period_fix(os.path.join(sdir, "lc", r.lc_file), r)
             others, has_dv, dvp = other_sectors(r.tic, a.sector, r.period, r.duration, ck["depth"], os.path.join(a.folder, "other"))
             rp = np.sqrt(max(ck["depth"], 0)) * (r.rstar if np.isfinite(r.rstar) else 1.0) * R_EARTH_PER_RSUN
             r = r.copy()
@@ -329,7 +399,6 @@ def main():
             r["spoc_periods"] = ";".join(f"{p:.4f}" for p in dvp)
             r["spoc_same"] = any(any(abs(r.period / p - k) / k < 0.01 for k in (1, 0.5, 2, 1 / 3, 3)) for p in dvp if p > 0)
             r["verdict"], _ = verdict(ck, rp, others, r)
-            r["period_halved"] = halved
             sheet(os.path.join(shdir, f"TIC{r.tic}_P{r.period:.3f}.png"), r, ck, arrays, others)
             rows.append({**r.to_dict(), **{f"vet_{k}": v for k, v in ck.items()},
                          "other_sectors": "; ".join(f"s{o['sector']}:SNR{o['snr']:.1f}/exp{o['expected_snr']:.1f}" for o in others)})
