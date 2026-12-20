@@ -1,0 +1,32 @@
+tic,name,period,found_at,result,snr,verdict
+75878355,TOI-2134 c,95.8528,95.8524,x1 by B (period fixed x3),212.1,candidate
+142276270,TOI-1136 e,18.801,,missed,,
+142276270,TOI-1136 f,26.321,,missed,,
+142276270,TOI-1136 g,39.545,,missed,,
+377064495,TOI-561 d,25.7127,25.7127,x1 by B,15.0,candidate
+377064495,TOI-561 e,77.144,,missed,,
+251848941,TOI-178 f,15.2334,15.2319,x1 by B,12.1,candidate
+251848941,TOI-178 g,20.7166,20.7099,x1 by C,10.2,candidate
+261257684,TOI-904 c,83.9997,83.9996,x1 by A (period fixed x11),16.1,candidate
+447061717,TOI-1231 b,24.2456,24.2455,x1 by B,24.0,candidate
+467179528,TOI-1266 c,18.8027,18.8016,x1 by B,16.5,candidate
+92226327,LHS 1140 b,24.7372,24.7372,x1 by A (period fixed x2),28.1,candidate
+306996324,TOI-776 c,15.6653,15.6653,x1 by B,24.7,candidate
+408636441,TOI-1759 b,18.8502,18.8501,x1 by B,51.7,candidate
+142381532,TOI-1823 b,38.8,38.8135,x1 by B (period fixed x3),129.7,candidate
+443823169,TOI-6981 b,60.7789,60.7795,x1 by C,15.2,candidate
+425997655,HD 23472 b,17.6671,17.667,x1 by B,31.2,candidate
+425997655,HD 23472 c,29.7975,29.7974,x1 by B,22.3,candidate
+27491137,TOI-2076 c,21.0145,,missed,,
+27491137,TOI-2076 d,35.128,,missed,,
+243185500,TOI-1468 c,15.5325,15.5325,x1 by B,20.8,candidate
+284441182,TOI-1470 c,18.0882,,missed,,
+209464063,TOI-5678 b,47.7302,47.7299,x1 by B (period fixed x2),31.0,rejected: binary star
+102840239,TOI-815 c,34.9761,,missed,,
+343019899,TOI-1386 b,25.8401,25.8385,x1 by B,46.7,candidate
+142087638,TOI-2404.01 (PC),20.362741,20.3629,x1 by B,29.6,candidate
+158554588,Kepler-20 b,3.6961049,,missed,,
+158554588,Kepler-20 c,10.8540774,,missed,,
+158554588,Kepler-20 e,6.0984882,,missed,,
+158554588,Kepler-20 f,19.578328,,missed,,
+158554588,Kepler-20 d,77.611455,,missed,,

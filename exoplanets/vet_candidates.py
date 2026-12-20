@@ -47,6 +47,33 @@ import transit_search as ts
 import usp_search as us
 
 R_EARTH_PER_RSUN = 109.1
+G_SI, MSUN_KG, RSUN_M = 6.674e-11, 1.989e30, 6.957e8
+
+
+def generous_mass(rstar, logg=np.nan):
+    """Stellar mass on the high side (a higher mass puts the orbit further out, so the physical test below can only
+    err towards keeping a signal): 1.5 x the mass from log g when the TIC has it, else 1.5 R + 0.3 (dwarfs) or
+    2.5 Msun (evolved stars, R > 1.5 Rsun)."""
+    if np.isfinite(logg) and np.isfinite(rstar):
+        m = 10 ** logg * 1e-2 * (rstar * RSUN_M) ** 2 / G_SI / MSUN_KG
+        return float(np.clip(1.5 * m, 0.1, 3.0))
+    if np.isfinite(rstar):
+        return 2.5 if rstar > 1.5 else 1.5 * rstar + 0.3
+    return 2.5
+
+
+def a_over_rstar_generous(P, rstar, logg=np.nan):
+    """Orbit size in stellar radii for the generous mass; nan without a star radius. Below 1.5 the companion would
+    orbit at or inside the stellar surface (Roche limit), so the signal cannot be a transiting planet. Added 16 Dec:
+    TIC 178946294 (63 ppm at P = 0.49 d on a 2.7 Rsun star, a/R* ~ 1) passed every other check."""
+    try:
+        rstar = float(rstar)
+    except (TypeError, ValueError):
+        return np.nan
+    if not np.isfinite(rstar) or rstar <= 0:
+        return np.nan
+    a = (G_SI * generous_mass(rstar, logg) * MSUN_KG * (P * 86400) ** 2 / (4 * np.pi ** 2)) ** (1 / 3)
+    return float(a / (rstar * RSUN_M))
 MODE = dict(window=ts.WINDOW, bin_min=ts.BIN_MIN, dur_max=0.24, centroid_max=3.0)     # changed by --usp
 
 
@@ -295,6 +322,9 @@ def verdict(ck, rp, others, r):
     """Rejection reasons first, then warnings. Returns (verdict, list of warnings)."""
     if not (ck["depth"] > 0) or ck["n_transits"] < 1:
         return "rejected: no dip at the given ephemeris", []
+    a_r = a_over_rstar_generous(r.period, r.get("rstar", np.nan))
+    if np.isfinite(a_r) and a_r < 1.5:
+        return f"rejected: orbit at or inside the star (a/R* = {a_r:.2f} even for a generous stellar mass)", []
     if rp > 25 or (ck["secondary_sigma"] > 3 and ck["secondary_frac"] > 0.10) \
             or (ck["odd_even_sigma"] > 3 and ck["odd_even_frac"] > 0.20):
         return "rejected: binary star (size, secondary eclipse or odd/even)", []
