@@ -564,6 +564,8 @@ def process_star(tic, sectors, tmp_root, max_rstar=2.0, max_tmag=13.5):
                 keep = np.abs(x) > 1.0 * dur
                 for col in ("t", "f", "bk"):
                     sd[col] = sd[col][keep]
+            for sn in [sn for sn, sd in data.items() if len(sd["t"]) == 0]:
+                del data[sn]                                 # the mask took the whole sector (58 stars stopped here)
 
         def keep_signal(pk, P, t0, dur, snr_link, data):
             """Strict tests, row and views of one linked signal on the sector data `data`, then mask it there.
@@ -606,6 +608,8 @@ def process_star(tic, sectors, tmp_root, max_rstar=2.0, max_tmag=13.5):
             return True
 
         for _ in range(MAX_SIGNALS):                           # searches A and B
+            if not secs:
+                break
             peaks = search_A(secs, PA) + search_B(secs)
             if not peaks:
                 break
@@ -630,6 +634,8 @@ def process_star(tic, sectors, tmp_root, max_rstar=2.0, max_tmag=13.5):
             if snr >= C_MASK_SNR:
                 mask(csecs, P, t0, dur)
         for _ in range(C_MAX_SIGNALS):
+            if not csecs:
+                break
             tb, fb, sg = binned_all(csecs)
             pc = search_C(csecs, tb, fb, sg, avoid=[q[:3] for q in kept if q[3] >= C_MASK_SNR])
             if not pc:
@@ -745,12 +751,19 @@ def run_score(a):
     c["known_toi"], c["toi_host_other_period"], c["known_planet"], c["planet_host_other_period"], c["ctoi"] = known, host, kpl, kph, cto
     c["new"] = (c.known_toi == "") & (c.known_planet == "") & (c.ctoi == "")
     c["repeat_of"] = mark_repeats(c)
-    c["verdict"] = [verdict(r) for r in c.itertuples()]
-    c = c.sort_values(["multiverse"], ascending=False)
-    fn = os.path.join(a.out, "candidates.csv")
-    c.to_csv(fn, index=False)
-    print(c.verdict.str.split(":").str[0].value_counts().to_string())
-    print("written", fn)
+    write_verdicts(c, a.out)
+
+
+def write_verdicts(c, out, rules=("multiverse", "stack")):
+    """candidates.csv: rule of the first two runs, unchanged. candidates_stack_rule.csv: meta-judge on the stacked view."""
+    text = c.select_dtypes(["object", "str"] if pd.__version__ >= "3" else ["object"]).columns
+    c[text] = c[text].fillna("")
+    files = dict(multiverse=("candidates.csv", "multiverse"), stack=("candidates_stack_rule.csv", "stack_meta"))
+    for rule in rules:
+        fn, key = files[rule]
+        t = c.assign(verdict=[verdict(r, rule) for r in c.itertuples()]).sort_values(key, ascending=False)
+        t.to_csv(os.path.join(out, fn), index=False)
+        print(f"{fn}:", t.verdict.str.split(":").str[0].value_counts().to_dict())
 
 
 def mark_repeats(c):
@@ -770,9 +783,15 @@ def mark_repeats(c):
     return rep
 
 
-def verdict(r):
+def verdict(r, jury_rule="stack"):
     """Automatic verdict of one stacked signal (rejections first). Thresholds as in vet_candidates.verdict
-    (16 Dec corrected rules), plus the multi-sector tests."""
+    (16 Dec corrected rules), plus the multi-sector tests.
+    jury_rule (22 Dec): "stack" = the meta-judge decides on the stacked view alone; "multiverse" = the rule of the first
+    two overnight runs, which also asked for a positive multiverse score. That sum of per-sector opinions is negative for
+    any planet too shallow to be seen in one sector: it rejected 38 of the 84 confirmed planets that reach this step,
+    the stacked view alone rejects 2. The multiverse score is kept in the table as information."""
+    if jury_rule == "stack" and not (r.n_transits > 0 and np.isfinite(r.snr) and r.depth > 0):
+        return "rejected: no transit could be measured at the predicted times"
     if np.isfinite(r.a_rstar_generous) and r.a_rstar_generous < 1.5:
         return "rejected: orbit at or inside the star (a/R* < 1.5 even for a generous stellar mass)"
     if getattr(r, "repeat_of", -1) >= 0:
@@ -790,9 +809,13 @@ def verdict(r):
         return "rejected: depth changes from sector to sector on a crowded star (dimming source probably a neighbour)"
     if r.centroid_dof > 0 and r.centroid_chi2 > r.centroid_dof + 5 * np.sqrt(2 * r.centroid_dof) and r.source_offset_pix > 1.0:
         return "rejected: probably a blended neighbour (centroid moves, source > 1 px away)"
-    if getattr(r, "multiverse", np.nan) <= 0 or getattr(r, "stack_meta", np.nan) < 0.5:
+    if jury_rule == "multiverse" and (getattr(r, "multiverse", np.nan) <= 0 or getattr(r, "stack_meta", np.nan) < 0.5):
         return "rejected: the jury does not believe it (stacked view or multiverse)"
-    if r.toi_host_other_period or r.planet_host_other_period:
+    if jury_rule == "stack" and not getattr(r, "stack_meta", np.nan) >= 0.5:
+        return "rejected: the jury does not believe it (stacked view)"
+    if jury_rule == "stack" and r.n_transits >= 4 and not np.isfinite(r.odd_even_sigma):
+        return "rejected: every other transit falls on an earlier signal of this star (the other half of a binary)"
+    if (r.toi_host_other_period or r.planet_host_other_period) and (jury_rule == "multiverse" or r.new):
         return "known star: new period in a known system (check by hand)"
     if not r.new:
         return "known: " + ";".join(x for x in (r.known_toi, r.known_planet, r.ctoi) if x)
@@ -827,6 +850,7 @@ def main():
     ap.add_argument("--make_targets", action="store_true")
     ap.add_argument("--min_sectors", type=int, default=8)
     ap.add_argument("--score", action="store_true")
+    ap.add_argument("--rescore", action="store_true", help="verdicts again from candidates.csv (no judges needed)")
     ap.add_argument("--models", default="models_vet")
     ap.add_argument("--level2", default="results_level2")
     ap.add_argument("--toi", default="data/toi.csv")
@@ -837,6 +861,8 @@ def main():
         make_targets(a)
     elif a.score:
         run_score(a)
+    elif a.rescore:
+        write_verdicts(pd.read_csv(os.path.join(a.out, "candidates.csv")).drop(columns="verdict"), a.out, ("stack",))
     else:
         run_search(a)
 
