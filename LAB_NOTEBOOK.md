@@ -64,6 +64,18 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-22 12:22 — Exoplanets: false-positive probabilities postponed until the whole star list is searched
+- **Status:** postponed; a first draft of the script exists and gave no result
+- **Summary:** the next planned step was to compute, for the possible second planet of TOI-4106, the probability that the dips come from a pair of stars and not from a planet. Leandro decided to finish the search of all the stars first, and to do this calculation once, at the end, for all the candidates.
+- **Why:** 72 % of the star list is still to be searched, and other candidates may appear. Doing the calculation once for all of them with the same settings makes the results comparable.
+- **Origin:** order of the steps decided by Leandro (22 Dec, 12:20). The calculation itself had been proposed by Claude in the entry below.
+- **Method and parameters:** planned: TRICERATOPS 1.1.0 (it compares the folded transit with planet and eclipsing-binary scenarios), with the star catalogue TIC and the Gaia DR3 stars read from the public archive, and a control on confirmed planets and known false positives before any use on a candidate. The draft was started at about 12:18 and stopped during the preparation of the data: a function present in the source code that was read (`query_gaia_background`) is missing from the installed version of the package. No probability was computed.
+- **Rejected alternatives:** finishing the calculation for TOI-4106 now: the result would not change the search, which does not depend on it.
+- **Data:** none used for a result. State of the search, from `stars_done.csv` and `stack_targets.csv`: 10,559 of 37,401 stars processed, 177,320 star-sectors processed and 448,167 left.
+- **Results:** no result on the signal. Time left for the search, scaled from the first two runs by the number of star-sectors: about 58 hours of computing, that is 5 runs of 12 hours including the one in progress.
+- **Conclusions:** TOI-4106 stays a candidate whose stellar scenarios (close companion, background pair) are not yet excluded.
+- **Next steps:** finish the list; sort and check the new signals after each run; search again the 58 stars stopped by an error; then the false-positive probabilities of all the candidates, first resolving the version mismatch of the package.
+
 ### 2026-12-22 12:16 — Exoplanets: is the 7.93-day signal of TOI-4106 already known? Search in the RAVEN tables
 - **Status:** done; the signal had already been detected by an automatic search, but was not kept as a candidate there
 - **Summary:** the possible second planet of TOI-4106 (entry below) was looked up in RAVEN, the largest recent catalogue of TESS candidates. It is not among its 2,170 vetted candidates, but it is in its intermediate list of 14,815 signals. So an independent team's program saw the same dips, which supports that they are real, and we are not the first to detect them. No list that we could check presents it as a planet candidate.
