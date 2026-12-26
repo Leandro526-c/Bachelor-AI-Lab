@@ -44,7 +44,13 @@ class RemoteFile(io.RawIOBase):
         if n <= 0:
             return b""
         rq = urllib.request.Request(self.url, headers={"Range": f"bytes={self.pos}-{self.pos + n - 1}"})
-        d = urllib.request.urlopen(rq, timeout=60).read()
+        for attempt in range(5):                              # the archive sometimes cuts a transfer
+            try:
+                d = urllib.request.urlopen(rq, timeout=60).read()
+                break
+            except Exception:
+                if attempt == 4:
+                    raise
         self.pos += len(d)
         return d
 

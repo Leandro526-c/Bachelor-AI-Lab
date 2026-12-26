@@ -64,6 +64,70 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-26 10:14 — Exoplanets: planet or pair of stars? TRICERATOPS on the remaining signals, with a control on known stars
+- **Status:** finished; the calculation supports the two open signals, but the control shows that it cannot prove anything alone
+- **Summary:** a pair of stars that eclipse each other can imitate a small planet. TRICERATOPS compares the shape of the dips with such cases. For WASP-105 and TOI-6826 the pair of stars is very unlikely (less than 0.1 %). The same calculation on 40 known stars gives low values for all the confirmed planets, but also for many known false alarms, so a low value is necessary and not sufficient.
+- **Why:** the earlier tests remove instrumental signals and visible neighbours, not a faint pair of stars hidden in the light of the target.
+- **Origin:** proposed by Claude on 22 Dec, placed at the very end by Leandro (22 Dec, 12:20). The control on known stars was planned before any result was seen.
+- **Method and parameters:** `false_positive.py`. TRICERATOPS 1.1.0 (Giacalone et al. 2021), unchanged; its catalogue queries are answered from the public archive bucket (TIC v8, Gaia DR3 stars within 0.1 square degree, G < 21). Folded light curve of all the 2-minute sectors, known planet masked, bins of 1/12 of the transit length, error of a bin = the larger of the photon scatter and the real scatter outside the transit. Only the target star is given, because `neighbour_check.py` treats the neighbours in the images. Leads: 5 repeats of 300,000 draws. Control: 2 repeats of 100,000 draws on 20 confirmed planets (radius below 5 Earth radii) and 20 false alarms of the TOI list, drawn at random (seed 0) among the first signals with a meta-judge score ≥ 0.5, a period below 30 days and at least 5 transits. WASP-105 has no mass and radius in the TIC: values of Anderson et al. 2017 (0.89 and 0.90 solar, 5070 K) and Gaia DR3 parallax (4.603 mas). It is computed three times: single star, brighter star of a pair (68 % of the light), fainter star (32 %; 0.79 solar masses, 0.75 solar radii and 4700 K, chosen by Claude from the mass ratio 0.89 of arXiv 2409.02639).
+- **Rejected alternatives:** the version 1.0.8 of the package (the draft of 22 Dec failed because this version was installed, not 1.1.0 as written then; it needs functions that are missing); a contrast curve from sharp images, which would lower the values but does not exist here; multiplying by a "several planets in the same system" factor, which would hide how weak the control is.
+- **Data:** the light curves of the search; results in `results_stack/fpp_leads.csv` and `fpp_controls.csv`.
+- **Results, leads:** FPP is the package's false-positive probability; it counts a planet around a hidden companion as false. "Pair of stars" is the part that comes from eclipsing pairs only.
+
+| Signal | FPP (range over the repeats) | of which pair of stars |
+|---|---|---|
+| WASP-105, 2.003 d, single star | 0.041 (0.037 to 0.044) | 0.00008 |
+| WASP-105, on the brighter star | 0.032 (0.029 to 0.035) | 0.00007 |
+| WASP-105, on the fainter star | 0.014 (0.011 to 0.016) | 0.00018 |
+| TOI-6826, 12.688 d | 0.048 (0.042 to 0.056) | 0.0005 |
+| TOI-4106, 7.927 d | 0.056 (0.046 to 0.067) | 0.014 |
+| TIC 278862747, 13.577 d | 0.007 (0.001 to 0.017) | 0.0014 |
+| TOI-4342, 18.908 d | 0.142 (0.124 to 0.156) | 0.0006 |
+| TOI-4566, 50.320 d | 0.019 (0.014 to 0.028) | 0.0001 |
+
+- **Results, control:** confirmed planets (20): median FPP 0.024, all below 0.11, pair of stars below 0.0001 for all. False alarms (16 with a result, 4 without catalogue values): median 0.080, 14 of 16 below 0.5, 4 of 16 below 0.015; the pair of stars is below 1 % for 12 of 16 and above 40 % for 3. A false alarm has a higher FPP than a confirmed planet in 68 % of the pairs (50 % would be no information).
+- **Results, comparison:** for the same two signals the Zenodo record 25132979 gives FPP 0.010 (TOI-4106) and 0.014 (TOI-4566); ours are 0.056 and 0.019. Same order of magnitude, with other light curves and settings.
+- **Conclusions:** the light curves of the two open signals agree with a planet, and for WASP-105 what remains is mainly the question "around which of the two stars". The limits of the authors (FPP < 0.015) are not used to call anything validated: 4 of 16 known false alarms pass them here. Many false alarms of the TOI list were found by other means (velocities, sharp images), which this calculation cannot replace. WASP-105 and TOI-6826 stay candidates.
+- **Next steps:** none on the calculation. What would decide for WASP-105: a sharp image of the pair, then precise velocities (a planet of 2 Earth radii on a 2-day orbit moves the star by a few m/s).
+
+### 2026-12-26 10:05 — Exoplanets: the whole star list is searched; final sort, hand checks and what others have already published
+- **Status:** finished; two signals that nobody has claimed remain open (WASP-105, TOI-6826), several others are real but already published
+- **Summary:** the stacked search with the meta-judge has now processed the 37,401 stars. After all the tests, 16 of the 92 new signals pass. Checked one by one, most of them are planets or candidates that other groups published in 2026, which shows that the method finds real planets. Two are not claimed by anyone as far as the public lists show: small dips every 2.0028 days on WASP-105, a star with a known hot Jupiter, and every 12.688 days on TOI-6826.
+- **Why:** the aim is a new candidate found with the meta-judge. Leandro asked to finish the search first and to sort everything once, at the end.
+- **Origin:** order decided by Leandro (22 Dec, 12:20). Choice of the checks: Claude.
+- **Method and parameters:** (1) runs 3 to 6 on the project PC with the settings of 22 Dec; stage 1: meta-judge on the stacked sectors ≥ 0.5 and the physical tests (`stack_search.py`). (2) Stage 2 on the 92 new signals: `stack_confirm.py --select new --images`, limits unchanged since 22 Dec. The limit "event time shared by at least 5 stars" was checked again on the full sample: about 0.4 dip is expected by chance in each window, so 5 is still far above chance. (3) By hand, for the 16 that pass: every single dip, odd against even dips, depth per sector, random periods, images. (4) `neighbour_check.py` on 7 of them: could the dips come from a Gaia star nearby? (5) For the two open signals, the transits of the known planet are masked before measuring. (6) Look-ups: ExoFOP pages, arXiv, Zenodo, the RAVEN and ExoMiner++ tables, and the public result tables of three GitHub projects.
+- **Rejected alternatives:** lowering the meta-judge limit to get more signals (each new signal costs a hand check, and the limit was fixed before seeing them); keeping only stars without a TOI (the known TOI hosts gave the best signals).
+- **Data:** TESS 2-minute light curves, target pixel files and SPOC validation reports; Gaia DR3; `results_stack/candidates_stack_rule.csv`, `stars_done.csv`, `confirm.csv` (92 rows added).
+- **Results, search:** 37,401 stars: 22,316 searched, 14,983 skipped (giant or faint), 102 stopped by an error (being searched again). 25,011 signals: 24,267 rejected, 619 known planets and candidates recovered, 125 new, of which 33 were checked on 22 Dec and 92 are treated here. Among the stars where a signal of the TOI list was recovered, at least one signal gets a meta-judge score ≥ 0.5 for 229 of 249 stars with a confirmed planet (92 %) and for 31 of 99 stars with a false alarm (31 %).
+- **Results, stage 2 on the 92:** 16 pass; 28 rejected for dips next to gaps, 24 for event times shared by many stars, 16 for dips absent from the raw flux, 5 no better than random periods, 3 on another star.
+- **Results, the 16 signals:**
+
+| Star | Period (d) | Conclusion |
+|---|---|---|
+| TOI-2298 (TIC 229608594) | 146.578 | real; no period in the catalogue used, same period validated in arXiv 2611.03019 |
+| TOI-2433 (TIC 405763009) | 65.459 | real; same period in arXiv 2607.23781 and 2611.03019 |
+| TOI-4629 (TIC 304339227) | 51.051 | real; the catalogue has 714.7 d, same period as ours validated in arXiv 2611.03019 |
+| TOI-4566 (TIC 269728501) | 50.320 | real second signal; already on GitHub (8 Oct 2026) and on Zenodo (record 25132979, 12 Dec 2026) |
+| TOI-4342 (TIC 354944123) | 18.908 | real third signal; already on GitHub (7 Oct 2026) |
+| **WASP-105 = TOI-246 (TIC 158623531)** | **2.00281** | **open, see below** |
+| **TOI-6826 (TIC 55450156)** | **12.6878** | **open, see below** |
+| TIC 278862747 | 13.577 | real dips (409 ± 19 ppm, 49 transits), but two stars of similar brightness 6.6″ apart; also a SPOC detection, scored 0.25 to 0.29 (false positive) by ExoMiner++ 2.0; kept as a weak lead |
+| TIC 293649602 | 51.979 | 9,000 ppm, 11 Earth radii; already reported on ExoFOP (1 CTOI) |
+| TIC 230130556 | 22.260 | 13,300 ppm, about 23 Earth radii: too large for a planet; already on ExoFOP |
+| TIC 806647328 | 2.861 | 24 % of the light comes from the target; a star 3.1″ away is disfavoured (0.3 % of the simulated cases) but hardly separable; planet candidate in the ExoMiner++ tables (score 0.93) |
+| TIC 420114774 | 3.235 and 57.67 | binary star (depth changes between sectors); the second signal is noise |
+| TOI-4579 (TIC 27769688) | 275.38 | two dips only; Kepler observed this star for years without such a planet |
+| TIC 276936458, TIC 229686929 | 14.85, 19.00 | no better than random periods |
+
+- **Results, WASP-105:** period 2.00281 d, 371 ± 34 ppm over 86 transits in 9 sectors from 2018 to 2026, 1.9 h long, as expected for a 2-day orbit around this star (at most 2.1 h). Even 395 ± 49, odd 349 ± 48 ppm. Same depth in every transit within the errors (χ² per degree of freedom 1.11). Nothing half a period later. The period and time fitted on sectors 2 to 96 alone predict the dips of sectors 103 to 106: 286 ± 49 ppm at the predicted times (5.8 σ; 400 random phases reach at most 2.1 σ). Best random period: S/N 3.3 against 9.6. The images place the dips on the star (offset 0″; the only close Gaia star that could matter, at 20″, is excluded). No change of the background light or of the pointing during the dips. The dips do not follow the hour of the day: a period close to 2 days could come from the daily light of the Earth, but then a dip would also appear one day later, and sectors 69 and 96 would not show it 10 hours earlier in the day.
+- **Results, WASP-105, who has seen it:** the SPOC pipeline lists it as second detection of its sectors 1 to 96 report (S/N 7.38, just above its limit of 7.1), without a TOI. It is the first signal of this star in the automatic table of a public GitHub search (`all_signals_toi_hosts.csv.gz`, S/N 11.0), not in its candidate lists. The published searches for small planets close to hot Jupiters do not report it (arXiv 2109.08790, which includes this star with 2018-2019 data; 2601.13302 does not name it). ExoFOP: no second candidate.
+- **Results, WASP-105, important limit:** the star is probably a close pair. Gaia DR3 gives RUWE 6.84 and sees two peaks of light in 50 % of its scans, and arXiv 2409.02639 lists it among hidden binaries (companion about half as bright) because its total light is too large for its transit radius. The dips can therefore belong to either star. Radius: 1.9 Earth radii if the star is single, 2.3 on the brighter star, about 2.8 on the fainter one.
+- **Results, TOI-6826:** period 12.6878 d, 719 ± 83 ppm, 21 transits in 10 sectors, about 2.2 Earth radii, close to twice the period of the known candidate TOI-6826.01 (ratio 1.971). Odd 826 ± 116, even 610 ± 118 ppm. The two Gaia stars at 9.7″ and 11.2″ are excluded as sources. S/N 7.4 against 5.6 for the best random period of the test. The same period is in the automatic list of RAVEN (sectors 1 to 55, so independent of our data; probability 0.995) but not in its vetted list, and in the same GitHub table, marked there as already reported by RAVEN. SPOC does not report it. No CTOI on ExoFOP.
+- **Results, TOI-4106 (lead of 22 Dec, 7.927 d):** now published by others: Zenodo record 25132979 ("SYZYGY", 12 Dec 2026) gives the same period and depth (7.92635 d, 494 ± 33 ppm) and calls it a candidate with an elevated risk, because ExoFOP marks the star as a spectroscopic binary. It was also in the ExoMiner++ tables (scores 0.85 to 0.98). It is no longer a possible first report.
+- **Figure:** `exoplanets/results_stack/two_open_leads.png`.
+- **Conclusions:** the method works: without being told, it finds the exact period of three planets whose period was missing or wrong in the catalogue and was published only in 2026. The best open signal is WASP-105, because later sectors confirm a prediction and because small planets close to a hot Jupiter are rare. It is a candidate, not a planet, and not a first detection either: two automatic searches had it in their tables. What seems new is to have picked it out and checked it. TOI-6826 comes second.
+- **Next steps:** probability of a pair of stars instead of a planet for the open signals (entry above); for WASP-105, sharp images of the star, and the Gaia DR4 data on the pair. Any submission to ExoFOP is the decision of Leandro and Prof. Golling.
+
 ### 2026-12-22 12:22 — Exoplanets: false-positive probabilities postponed until the whole star list is searched
 - **Status:** postponed; a first draft of the script exists and gave no result
 - **Summary:** the next planned step was to compute, for the possible second planet of TOI-4106, the probability that the dips come from a pair of stars and not from a planet. Leandro decided to finish the search of all the stars first, and to do this calculation once, at the end, for all the candidates.
