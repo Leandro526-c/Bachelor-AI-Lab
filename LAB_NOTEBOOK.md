@@ -64,6 +64,29 @@ The run times in this notebook were measured on two machines:
 
 ## Entries
 
+### 2026-12-26 11:02 — Exoplanets: the 102 stars that had stopped on an error, searched again; nothing new, and one more test against bright neighbours
+- **Status:** finished; the whole star list is now treated, no new signal, the two open leads are unchanged
+- **Summary:** 102 stars of the list had never been searched because the program stopped on them. They are now all treated. Six signals pass the automatic rules: four are star spots, one is the known planet TOI-4588 b, and one comes from a pair of eclipsing stars two arcminutes away. The last one had passed the second series of tests, so a new rule was added there. It changes none of the earlier verdicts.
+- **Why:** a planet could have been hidden among these 102 stars, and the count of searched stars must be complete.
+- **Origin:** Leandro asked to finish everything (22 Dec, 12:20). The new rule was proposed and added by Claude after looking at the images of TIC 279569731.
+- **Method and parameters:** same program and settings as the main search (`stack_search.py`), run on the small server. Causes of the 102 errors: 84 stars stopped on a defect corrected on 22 Dec (the mask of a strong signal removed a whole sector), 11 on a lack of memory during the large parallel run, 4 on an unreadable or refused file of the archive, 3 on a sector left almost empty by the mask. This last case is corrected in `vet_candidates.red_noise_factor` (it returns 1, the value already used when too few measurements exist); a fourth star, first stopped by the old defect, then met the same case. The judges (the AI) are not on this server: only the other rules were applied, and every survivor was examined by hand. The longest possible dip is computed for a circular orbit and a central passage, with the star's radius and gravity from the TIC.
+- **Rejected alternatives:** scoring these stars with the judges on the project's compute PC: useless, since all the survivors were settled without them; a wider grid of positions in the image test, which would need images larger than the 11 x 11 pixels available.
+- **Data:** public TESS 2-minute light curves and pixel files; results in `results_stack/errors_retried_stars.csv` and `errors_retried_signals.csv`.
+- **Results:** 99 stars searched, 3 skipped (giant or faint). Totals for the list: 22,415 stars searched, 14,986 skipped, 0 errors. 324 signals, of which 318 rejected by the rules (161 repeats of the same variation, 97 binary stars, 44 variable stars, 16 others). The six others:
+
+| TIC | Period (d) | Depth (ppm) | Verdict by hand |
+|---|---|---|---|
+| 29983665 | 2.6151 | 352 | star spots: dips of 6.0 h, 2.2 h at most for a planet; 0 to 690 ppm from sector to sector |
+| 29780677 | 1.2289 | 1,672 | star spots: 6.0 h, 0.6 h at most; -590 to 5,050 ppm |
+| 334780068 | 0.5824 | 460 | star spots: 2.9 h, 1.3 h at most; 35 to 1,040 ppm |
+| 55661346 | 0.5085 | 595 | 2.9 h, 1.2 h at most; a sawtooth over the whole period |
+| 48031665 | 13.1188 | 336 | known planet TOI-4588 b (13.119 d), found again independently |
+| 279569731 | 3.9792 | 594 | eclipsing star about 2 arcmin to the north-east: its pixels lose about 7 % of their light at the same times, and its halo reaches the target |
+
+- **New rule of the second series of tests** (`stack_confirm.py`): a signal is rejected when the dimming measured in the images is more than 3 times stronger than the one expected from a dip of the measured depth on the target. TIC 279569731 has 29 times; the 81 confirmed planets that pass have 1.2 at most, the new signals 1.9 at most (WASP-105 0.84, TOI-6826 0.81). The value 3 was chosen after seeing this star. Of the 305 signals tested before, no verdict changes.
+- **Conclusions:** the search is complete. The absence of a new signal here changes nothing for WASP-105 and TOI-6826; the new rule is one more check that both pass.
+- **Next steps:** unchanged: discuss WASP-105 with Prof. Golling; sharp images of the pair; Gaia DR4 data when they are available.
+
 ### 2026-12-26 10:14 — Exoplanets: planet or pair of stars? TRICERATOPS on the remaining signals, with a control on known stars
 - **Status:** finished; the calculation supports the two open signals, but the control shows that it cannot prove anything alone
 - **Summary:** a pair of stars that eclipse each other can imitate a small planet. TRICERATOPS compares the shape of the dips with such cases. For WASP-105 and TOI-6826 the pair of stars is very unlikely (less than 0.1 %). The same calculation on 40 known stars gives low values for all the confirmed planets, but also for many known false alarms, so a low value is necessary and not sufficient.

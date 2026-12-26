@@ -138,6 +138,8 @@ def red_noise_factor(t, fd, P, t0, dur, n=400, seed=0):
     """Ratio of the real scatter of single box depths (same width as the in-transit window, at random times away
     from the transits and from phase 0.5) to their white-noise error; at least 1. Added 16 Dec: the odd/even and
     secondary tests used white-noise errors and rejected shallow real planets (TOI-431 b) and deep ones alike."""
+    if len(t) < 2 or t[-1] - t[0] <= 6 * dur:      # masked sector with almost nothing left (4 stars stopped here)
+        return 1.0
     rng = np.random.default_rng(seed)
     ph = ((t - t0) / P) % 1
     away = lambda tc: min(abs(((tc - t0) / P) % 1 - q) for q in (0, 0.5, 1)) * P > 1.5 * dur

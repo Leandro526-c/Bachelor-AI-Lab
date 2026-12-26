@@ -39,6 +39,9 @@ GRID, STEP = 42, 3.0     # arcsec: half-size and step of the grid of source posi
 # seen. Their worst values: raw_ratio 0.64, gap_frac 0.27, common_frac 0.05, random_frac 0, offset 10.8 arcsec.
 RAW_MIN, GAP_MAX, COMMON_MAX, RANDOM_MAX, OFFSET_MAX = 0.5, 0.5, 0.3, 0.01, 15.0
 CROWD_MIN, IMG_SNR_MIN = 0.8, 5.0      # the image test needs a star that dominates its aperture, and a visible dimming
+# Added 26 Dec after TIC 279569731: an eclipsing star 2 arcmin away, outside the grid of positions, dims the images 29
+# times more than a dip of the measured depth on the target would. Largest value of the 81 confirmed planets: 1.2.
+IMG_EXCESS_MAX = 3.0
 
 
 def verdict2(r):
@@ -55,6 +58,8 @@ def verdict2(r):
         return "rejected: no better than random periods"
     if r.crowdsap >= CROWD_MIN and r.img_snr >= IMG_SNR_MIN and r.img_offset > OFFSET_MAX:
         return "rejected: the dimming source is not the target"
+    if r.img_snr > IMG_EXCESS_MAX * r.fake_snr:
+        return "rejected: more light lost in the images than the target can lose (eclipsing star nearby)"
     return "passes"
 
 
